@@ -11,7 +11,7 @@ que creó.
 La configuración de agentes/capacidades/skills/herramientas ya no tiene por qué
 estar toda predefinida en el código del Engine. Lo específico de un entorno
 (p. ej. `proxy-portainer` (pack `infra-portainer`), Proxmox autocontenido (pack
-`infra-proxmox`), la infra de kh7 con Vaultwarden, o el DNS de khlloreda) se
+`infra-proxmox`), Vaultwarden (pack `infra-vaultwarden`), o el DNS de khlloreda) se
 empaqueta a parte y cada entorno instala solo lo que usa.
 
 ## Catálogo
@@ -19,17 +19,35 @@ empaqueta a parte y cada entorno instala solo lo que usa.
 **Infra / entorno** (servicios, conexiones, VMs):
 
 - `infra-biw` — proxy-biw + subagente `sap_analyst` (datos SAP BIW).
-- `infra-sap-gui` — pool de VMs Windows + subagente `sap_s4_operator` (SAP GUI).
+- `desktop-windows` — dueño del pool Proxmox de escritorios Windows.
+  `windows_operator` los opera con Windows-MCP (puerto 8000, prefijo `win-`).
+  Plantilla `PROXMOX_WIN_DESKTOP_TEMPLATE_ID`. `WINDOWS_MCP_URL` en el Engine
+  usa un PC fijo y no pide VM.
+- `infra-sap` — proxy-sap. Credenciales SAP de Mi perfil; capacidades de lectura, operaciones y desarrollo ABAP.
+- `infra-sap-gui` — perfil SAP sobre ese pool + capacidad `sap_gui` (la carga el
+  agente principal o el subagente `sap_s4_operator`; scripting, no píxeles).
+  Depende de `desktop-windows`. Tile de Aplicaciones `sap`.
 - `infra-portainer` / `infra-proxmox` — Docker (Portainer) y virtualización (Proxmox) para `basis_agent`.
-- `kh7-infra` / `khlloreda-dns` — infra específica de KH Lloreda.
+- `infra-vaultwarden` — proxy-vaultwarden (credenciales) para `basis_agent`.
+- `khlloreda-dns` — DNS de KH Lloreda.
 
 **Aplicación** (agente + capability + skills; extraídos del core en v3 — sus tools
 siguen en el core de Brain, el pack aporta el agente/capacidad/conocimiento):
 
 - `office-m365` — `m365_assistant` + capability `m365_productivity` (Microsoft 365 / Graph).
-- `apps-khlloreda-strapi` — `khlloreda_assistant` + capability `khlloreda_apps` (Producteca, fichajes/horas propios y menú de comedor vía Strapi).
+- `office-mail` — visor de correo embebible (`handler=email`, agente `mail_viewer`).
+  Runtime `mail-viewer`; tools `mail_viewer_*` del OpenAPI. No sustituye Graph.
+- `apps-khlloreda-strapi` — `khlloreda_assistant` + capability `khlloreda_apps` (Intranet Nova: noticias, Comité de Empresa y PDFs adjuntos, novedades, aplicaciones y catálogo SAP; Producteca, fichajes propios y menú vía Strapi).
 - `data-databricks` — `databricks_analyst` + capability `databricks_query` (Databricks Lakehouse).
 - `creative-blender` — `blender_3d_creator` (creación 3D en Blender vía MCP/VNC).
+  Tile de Aplicaciones `blender`.
+- `creative-slides` — presentación web (Reveal, autonomía alta). Capability
+  `presentation_web` + plantilla «Presentación web». Tools `slides_*` en el core.
+- `creative-presenton` — presentación colaborativa (autonomía media).
+  `presenton_designer` + capability `presentation_presenton` + plantilla.
+  Runtime Presenton; tools `presenton_*` del OpenAPI del servicio.
+- `office-pptx` — presentación PowerPoint (autonomía baja). Capability
+  `presentation_office` + plantilla. Tools del Bridge OnlyOffice en el core.
 - `automation-brainflow` — `brainflow_manager` (automatizaciones BrainFlow, tools `bf_*`).
 
 > Los agentes de investigación web y RAG **no** son packs: en v3 se resuelven como
@@ -45,7 +63,7 @@ POST /api/v1/packs/install
 ```
 
 o pídeselo a Brain (agente basis, capability core `pack_management`):
-`pack_install(subdir="kh7-infra")`  (usa `repo_url`/`ref` por defecto de `packs.*`).
+`pack_install(subdir="infra-vaultwarden")`  (usa `repo_url`/`ref` por defecto de `packs.*`).
 
 > En entornos aislados (p. ej. kh7) usa un **mirror git interno** como `repo_url`.
 > Los packs viven en la **raíz** de este repo, por lo que `subdir` es el id del pack.
@@ -62,6 +80,10 @@ o pídeselo a Brain (agente basis, capability core `pack_management`):
   connections/
     openapi/*.yaml              # plantilla de conexión OpenAPI (SIN secreto)
     mcp/*.yaml                  # plantilla de conexión MCP
+  services/*.yaml               # runtime desplegable (proxy / servidor MCP)
+  machines/*.yaml               # runtime en VMs
+  handlers/*.yaml               # superficies GUI (preview / editor / live)
+  templates/*.yaml              # plantillas de «Crear artefacto»
 ```
 
 ### `pack.yaml`
@@ -72,6 +94,10 @@ name: "Infra: Portainer"
 version: 1.0.0
 description: "..."
 requires: []                       # ids de otros packs
+# visual_apps:                     # tiles de mesa › Aplicaciones (SAP, Blender…)
+#   - kind: sap
+#     label: SAP GUI
+#     icon: table_chart
 ```
 
 ### Agent patch (`agents/*.yaml`)
@@ -93,13 +119,18 @@ resuelve del entorno al instalar (si falta, la conexión se crea sin credencial 
 se rellena en *Conexiones OpenAPI*).
 
 ```yaml
-name: "Proxy Vaultwarden"
-slug: proxy-vaultwarden
-spec_url: "http://brain-proxy-vaultwarden:3001/openapi.json"
-base_url: "https://proxy-vw.example.com"
+name: "API externa"
+slug: mi-api
+spec_url: "https://api.example.com/openapi.json"
+base_url: "https://api.example.com"
 auth_type: bearer                  # none | bearer | api_key | basic
-auth_token_env: PROXY_VW_TOKEN
+auth_token_env: MI_API_TOKEN
 ```
+
+Si el pack **despliega** el proxy (`services/*.yaml` con `provides.connection`),
+no declares esta plantilla: el instalador escribe `spec_url` y `base_url` con
+la URL que devuelve el despliegue. Un hostname fijo se desalinea en cuanto el
+contenedor no se llama así.
 
 Tras instalar un pack con conexiones OpenAPI, sus herramientas se regeneran en
 caliente (o reinicia el Engine).
