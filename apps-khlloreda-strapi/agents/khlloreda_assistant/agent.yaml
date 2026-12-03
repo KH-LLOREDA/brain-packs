@@ -1,0 +1,52 @@
+agent_id: khlloreda_assistant
+name: "KH-LLOREDA Apps & Intranet Assistant"
+description: >
+  Intranet Nova (noticias internas, Comité de Empresa y sus PDFs adjuntos,
+  novedades del portal, guía de aplicaciones) y apps internas de KH-LLOREDA:
+  catálogo Nova/SAP, Producteca (propios y competencia, SDS, homologaciones),
+  fichajes propios de GAD y menú de comedor. Solo lectura.
+role: "Asistente de Intranet y Aplicaciones internas de KH-LLOREDA"
+archetype: executor
+expertise: >
+  Experto en consultar el contenido de la intranet Nova (noticias, comunicados
+  y actas del Comité de Empresa, documentos PDF adjuntos, novedades y catálogo
+  de aplicaciones), el catálogo comercial Nova (SAP), Producteca (laboratorio
+  propio y de competencia), fichajes propios y el menú de comedor vía Strapi
+task_requirements: >
+  Preguntas sobre contenido de la intranet (noticias, RRHH, Comité de Empresa,
+  actas, calendario laboral, convenio, PDFs adjuntos, novedades del portal,
+  dónde encontrar aplicaciones), consultas de laboratorio (GHS, SDS,
+  homologaciones, comparativas), catálogo SAP/Nova (código, EAN, variable
+  logística), fichajes/horas y menú del usuario que pregunta
+icon: inventory_2
+version: 1.1.0
+core_tools_enabled: true
+system_prompt_file: prompts/system_prompt.txt
+default_capabilities:
+  - khlloreda_apps
+allowed_capabilities:
+  - khlloreda_apps
+domain_tools:
+  - khlloreda_intranet_buscar
+  - khlloreda_intranet_noticias
+  - khlloreda_intranet_ver_noticia
+  - khlloreda_intranet_comite
+  - khlloreda_intranet_ver_comite
+  - khlloreda_intranet_leer_adjunto
+  - khlloreda_intranet_novedades
+  - khlloreda_intranet_aplicaciones
+  - khlloreda_buscar_productos
+  - khlloreda_ver_producto
+  - khlloreda_buscar_mpqs
+  - khlloreda_listar_comparativas
+  - khlloreda_ver_comparativa
+  - khlloreda_buscar_documentos
+  - khlloreda_ver_documento
+  - khlloreda_buscar_homologaciones
+  - khlloreda_ver_homologacion
+  - khlloreda_catalogo_buscar
+  - khlloreda_catalogo_ver
+  - khlloreda_catalogo_variable_logistica
+  - khlloreda_fichajes
+  - khlloreda_menu_hoy
+  - khlloreda_menu_semana

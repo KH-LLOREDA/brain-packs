@@ -1,0 +1,12 @@
+slug: khlloreda-nova
+name: "KH-LLOREDA Nova (Intranet + catálogo SAP)"
+description: >
+  Strapi de la intranet Nova (strapinova.khlloreda.com). Expone los endpoints
+  de solo lectura /api/intranet-ai/* (noticias, Comité de Empresa, adjuntos PDF,
+  novedades y aplicaciones) y /api/productos (catálogo comercial SAP). Las tools
+  khlloreda_intranet_* y khlloreda_catalogo_* leen esta conexión; no generar
+  tools OpenAPI automáticas.
+base_url: "https://strapinova.khlloreda.com"
+auth_type: none
+timeout: 30
+generate_tools: false
