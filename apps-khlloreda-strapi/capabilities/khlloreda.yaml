@@ -1,19 +1,36 @@
 id: khlloreda_apps
 description: >
-  Apps internas de KH-LLOREDA (backend Strapi): Producteca (catálogo de
-  productos químicos, MPQs, clasificación GHS, comparativas), GAD limitado
-  a los fichajes y horas del propio usuario, y el menú/pedido de comida (hoy o
-  la semana en curso).
+  Intranet Nova y apps internas de KH-LLOREDA: noticias internas, comunicados y
+  actas del Comité de Empresa (con lectura de PDFs/DOCX adjuntos), novedades del
+  portal, guía de aplicaciones/enlaces de la intranet, catálogo comercial Nova/SAP,
+  Producteca (laboratorio: propios y competencia, GHS, SDS/TDS, homologaciones),
+  fichajes/horas propias de GAD y menú de comida (hoy o la semana).
   No incluye fichajes ni menús de terceros, empresas, CAE ni directorio.
 category: data
 auto_load: false
 skills:
   - khlloreda_apps_usage
 tools:
+  - khlloreda_intranet_buscar
+  - khlloreda_intranet_noticias
+  - khlloreda_intranet_ver_noticia
+  - khlloreda_intranet_comite
+  - khlloreda_intranet_ver_comite
+  - khlloreda_intranet_leer_adjunto
+  - khlloreda_intranet_novedades
+  - khlloreda_intranet_aplicaciones
   - khlloreda_buscar_productos
   - khlloreda_ver_producto
   - khlloreda_buscar_mpqs
   - khlloreda_listar_comparativas
+  - khlloreda_ver_comparativa
+  - khlloreda_buscar_documentos
+  - khlloreda_ver_documento
+  - khlloreda_buscar_homologaciones
+  - khlloreda_ver_homologacion
+  - khlloreda_catalogo_buscar
+  - khlloreda_catalogo_ver
+  - khlloreda_catalogo_variable_logistica
   - khlloreda_fichajes
   - khlloreda_menu_hoy
   - khlloreda_menu_semana
