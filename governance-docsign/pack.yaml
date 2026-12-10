@@ -1,0 +1,18 @@
+id: governance-docsign
+name: "Governance: Firma electrónica (DNIe / FNMT)"
+version: 0.1.0
+description: >-
+  Circuitos de firma electrónica de documentos con DNIe y certificados de la
+  FNMT mediante AutoFirma. El usuario pulsa «Firmar», AutoFirma firma en su
+  equipo (el PIN no sale de él) y Brain valida cada firma: PAdES, cadena DNIe o
+  FNMT, revocación, NIF del certificado frente al usuario y que el contenido sea
+  exactamente la versión enviada a firmar. Al terminar añade información de
+  validación y sello de tiempo (PAdES-LTA, TSA DigiCert por defecto).
+
+  Firmas de nivel cualificado con DNIe y avanzado con certificado cualificado
+  con FNMT, sin coste por sobre. Cada usuario vincula una vez su certificado
+  (Brain guarda solo una huella del NIF). Admite PDF y documentos ofimáticos,
+  que se convierten a PDF antes de fijar la versión. Requiere Brain con
+  ficheros x-brain-file en tools OpenAPI.
+requires: []
+requires_brain: ">=3.3.7"
