@@ -1,0 +1,11 @@
+id: docsign
+display_name: Firma electrónica
+service: docsign
+match:
+  metadata: { handler: docsign }
+surfaces:
+  preview:
+    embed: "{service_url}/viewer/{external_id}"
+actions: []
+capabilities: [document_signature]
+auth: embed_token

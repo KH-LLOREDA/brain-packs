@@ -1,0 +1,38 @@
+slug: docsign
+# El código y el Dockerfile versionado están en runtime/. El tag acompaña a la
+# versión del pack; no usar latest para que los entornos sean reproducibles.
+image: registry.khlloreda.es/brain-docsign:0.1.0
+ports: [3003]
+env:
+  - DOCSIGN_API_SECRET
+generate_secrets: [DOCSIGN_API_SECRET]
+environment:
+  DOCSIGN_DATA_DIR: /data
+  # URL con la que los navegadores de los firmantes llegan al servicio. Vacío =
+  # la URL por la que Brain llama al servicio (válida en la red local).
+  DOCSIGN_PUBLIC_URL: ""
+  DOCSIGN_TSA_URL: http://timestamp.digicert.com
+  # hard-fail: si no se puede consultar OCSP/CRL del certificado, la firma se rechaza.
+  DOCSIGN_REVOCATION_MODE: hard-fail
+  # qc = certificado cualificado (DNIe o FNMT); qscd = solo dispositivo seguro (DNIe).
+  DOCSIGN_MIN_LEVEL: qc
+  DOCSIGN_LINK_TTL_HOURS: "168"
+  DOCSIGN_MAX_MB: "25"
+healthcheck:
+  path: /health
+  port: 3003
+scope: shared
+volumes:
+  - name: pack-docsign-data
+    target: /data
+restart: unless-stopped
+provides:
+  connection:
+    kind: openapi
+    slug: docsign
+    name: Firma electrónica
+    spec_path: /openapi.json
+    # Brain firma cada llamada con el email del usuario: identifica a quien
+    # inicia solicitudes y a quien vincula su certificado.
+    auth_type: embed_user
+    auth_token_env: DOCSIGN_API_SECRET
