@@ -1,0 +1,9 @@
+id: khub-bi
+name: "KHub BI"
+version: 0.3.14
+description: >-
+  Permite a Brain consultar datos de KHub mediante sus consultas publicadas y
+  a Khai consultar y modificar modelos semánticos, con tools OpenAPI e
+  identidad delegada del usuario de Brain.
+requires: []
+requires_brain: ">=3.1.0"

@@ -1,0 +1,8 @@
+agent_id: khub_semantic_modeler
+display_name: KHub semantic modeler
+description: >-
+  Especialista en consultar y modificar modelos semánticos de KHub mediante
+  las tools del capability semantic_model_copilot.
+default_capabilities: [semantic_model_copilot]
+allowed_capabilities: []
+domain_tools: []

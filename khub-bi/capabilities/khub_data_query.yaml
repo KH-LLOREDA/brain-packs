@@ -1,0 +1,21 @@
+# Tools generadas desde la conexión OpenAPI 'khubbi': khubbi_<operationId>.
+- id: khub_data_query
+  description: >-
+    Consulta de datos de KHub (ventas, P&L, márgenes y demás indicadores de
+    negocio) a través de las consultas publicadas, con los permisos y el
+    filtrado de datos del usuario de Brain.
+  category: data
+  auto_load: true
+  skills: [khub_data_analyst, kh_queries_reglas]
+  tools:
+    - khubbi_list_published_queries
+    - khubbi_get_published_query
+    - khubbi_execute_published_query
+    - khubbi_search_fields
+  examples: >-
+    Lista las consultas publicadas con compact=true para verlas todas, elige
+    la que cubre la pregunta, pide su detalle, revisa sus campos y filtros
+    permitidos y ejecútala con el desglose que pida el usuario. Si ninguna
+    tiene el dato, localiza los campos con khubbi_search_fields y explica qué
+    query habría que crear; esa tool no da cifras. Nunca inventes
+    identificadores, campos ni cifras.

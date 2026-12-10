@@ -1,0 +1,11 @@
+name: "KHub BI"
+slug: khubbi
+description: "Modelos semánticos y preparación de datos de KHub."
+# URL pública de KHub. Brain la alcanza desde su servidor a través del proxy.
+spec_url: "https://khub.khlloreda.com/api/openapi.json"
+base_url: "https://khub.khlloreda.com/api"
+# Brain firma un token efímero con el email del usuario. KHub lo valida con
+# KHAI_EMBED_SECRET y lo transforma en la identidad local del usuario.
+auth_type: embed_user
+auth_token_env: KHAI_EMBED_SECRET
+timeout: 60

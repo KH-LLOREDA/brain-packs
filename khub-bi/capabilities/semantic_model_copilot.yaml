@@ -1,0 +1,46 @@
+- id: semantic_model_copilot
+  description: >-
+    Busca los campos de un dato en KHub y en Databricks (solo metadatos),
+    crea y edita modelos semánticos de KHub y publica las queries que leen
+    Brain y Presenton. Confirma el diseño antes de escribir y antes de
+    eliminar tablas, columnas, relaciones o medidas.
+  category: data
+  auto_load: false
+  skills: [khub_semantic_models, kh_queries_reglas]
+  tools:
+    - khubbi_search_fields
+    - khubbi_list_databricks_tables
+    - khubbi_register_databricks_table
+    - khubbi_list_semantic_models
+    - khubbi_get_semantic_model
+    - khubbi_create_semantic_model
+    - khubbi_update_semantic_model
+    - khubbi_delete_semantic_model
+    - khubbi_add_table_to_model
+    - khubbi_remove_table_from_model
+    - khubbi_update_model_table
+    - khubbi_create_relationship
+    - khubbi_update_relationship
+    - khubbi_delete_relationship
+    - khubbi_list_model_measures
+    - khubbi_create_model_measure
+    - khubbi_update_model_measure
+    - khubbi_delete_model_measure
+    - khubbi_list_transformations
+    - khubbi_add_transformation
+    - khubbi_update_transformation
+    - khubbi_delete_transformation
+    - khubbi_list_published_queries
+    - khubbi_get_published_query
+    - khubbi_execute_published_query
+    - khubbi_create_published_query
+    - khubbi_update_published_query
+    - khubbi_delete_published_query
+    - khubbi_list_catalog_categories
+    - khubbi_assign_query_to_catalog
+  examples: >-
+    Para un dato nuevo: busca la query publicada; si no hay, busca los campos
+    con khubbi_search_fields, lee la guía del modelo, propone el diseño y,
+    tras la confirmación, registra las tablas, crea el modelo, las relaciones,
+    las medidas y la query, la clasifica en el catálogo y la ejecuta para
+    comprobarla. Las cifras solo salen de khubbi_execute_published_query.
