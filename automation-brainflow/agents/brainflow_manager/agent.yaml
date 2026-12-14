@@ -8,16 +8,18 @@ description: >-
 role: "Gestor de Automatizaciones"
 archetype: executor
 icon: settings_suggest
-version: 2.0.0
+version: 2.1.0
 expertise: >-
   Experto en la plataforma BrainFlow: creación de automatizaciones de procesos,
-  configuración de conectores (IMAP, SMTP, REST, SFTP, Folder, Webhook),
-  triggers (schedule, email_inbox, folder_watch, webhook), agentes de
-  procesamiento (passthrough, invoice_reader, etc.) y flujos completos de
-  integración.
+  configuración de conectores (IMAP, SMTP, REST, SFTP, Folder, Webhook,
+  M365 Graph/Files, DB), triggers (schedule, schedule_advanced, email_inbox,
+  folder_watch, SharePoint/OneDrive/Excel, webhook), agentes de procesamiento
+  (passthrough, invoice_reader, etc.), papelera de eliminados, recuperación de
+  pendientes y catálogo Marketplace.
 task_requirements: >-
   Crear automatizaciones, configurar conectores, gestionar triggers, mover
-  archivos entre sistemas, integrar servicios, programar tareas recurrentes
+  archivos entre sistemas, integrar servicios, programar tareas recurrentes,
+  recuperar correos/ficheros pendientes y restaurar elementos eliminados
 
 domain_tools:
   - bf_list_agents
@@ -25,6 +27,9 @@ domain_tools:
   - bf_list_triggers
   - bf_list_automations
   - bf_list_runs
+  - bf_list_mail_folders
+  - bf_list_deleted
+  - bf_recover_pending
   - bf_create_connector
   - bf_update_connector
   - bf_test_connector
@@ -32,8 +37,22 @@ domain_tools:
   - bf_update_trigger
   - bf_create_automation
   - bf_update_automation
-  - bf_delete_automation
   - bf_create_agent
+  - bf_update_agent
+  - bf_delete_automation
+  - bf_delete_connector
+  - bf_delete_trigger
+  - bf_delete_agent
+  - bf_restore_deleted
+  - bf_retry_run
+  - bf_list_templates
+  - bf_get_template_detail
+  - bf_install_template
+  - bf_list_public_agents
+  - bf_list_trigger_kinds
+  - bf_list_categories
+  - bf_list_installations
+  - bf_uninstall_template
 excluded_core_tools:
   - python
   - javascript
