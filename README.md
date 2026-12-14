@@ -41,6 +41,9 @@ siguen en el core de Brain, el pack aporta el agente/capacidad/conocimiento):
 - `data-databricks` — `databricks_analyst` + capability `databricks_query` (Databricks Lakehouse).
 - `creative-blender` — `blender_3d_creator` (creación 3D en Blender vía MCP/VNC).
   Tile de Aplicaciones `blender`.
+- `engineering-freecad` — `freecad_cad_engineer` + capability `freecad_engineering`
+  (CAD paramétrico, exports STEP/STL/3MF/OBJ). Runtime propio `brain-freecad`;
+  tools `freecad_*` del OpenAPI del servicio.
 - `creative-slides` — presentación web (Reveal, autonomía alta). Capability
   `presentation_web` + plantilla «Presentación web». Tools `slides_*` en el core.
 - `creative-presenton` — presentación colaborativa (autonomía media).

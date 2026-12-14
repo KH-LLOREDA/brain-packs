@@ -1,0 +1,28 @@
+- id: freecad_engineering
+  description: >-
+    Diseño CAD paramétrico y fabricación con FreeCAD mediante su API Python
+    oficial: crear y modificar FCStd, inspeccionar sólidos, recomputar y
+    exportar STEP/STL/3MF/OBJ. Úsala para piezas dimensionadas y fabricables;
+    para escenas, render o animación usa Blender. Cárgala para una operación
+    puntual o delega trabajo extenso en freecad_cad_engineer.
+  category: engineering
+  auto_load: false
+  skills:
+    - freecad_cad_workflow
+    - freecad_python_api
+  tools:
+    - freecad_get_status
+    - freecad_list_documents
+    - freecad_create_document
+    - freecad_inspect_document
+    - freecad_execute_python
+    - freecad_recompute_document
+    - freecad_export_document
+  examples: >-
+    Flujo mínimo: freecad_create_document(label="Soporte") →
+    freecad_execute_python(document_id=…, code="…", recompute=true, save=true)
+    → freecad_inspect_document(document_id=…) →
+    freecad_export_document(document_id=…, format="step"). El código recibe
+    `doc`, `App`, `Part` y `Sketcher`; asigna salidas propias a `result` como
+    dict JSON. Tras cada cambio comprueba State, Shape.isValid(), volumen y
+    bounding box. No des por válida una pieza solo porque el archivo exporta.
