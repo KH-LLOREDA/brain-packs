@@ -1,6 +1,6 @@
 id: automation-brainflow
 name: "Automation: BrainFlow"
-version: 1.0.0
+version: 1.1.0
 description: >-
   Trae el subagente dedicado BrainFlow (brainflow_manager): crea y gestiona
   automatizaciones completas (conectores, triggers, agentes de procesamiento y
