@@ -47,6 +47,12 @@ const statusEl = document.getElementById('status');
 const signBtn = document.getElementById('sign');
 let afirmaLoaded = false;
 function show(text, kind) { statusEl.textContent = text; statusEl.className = kind || ''; }
+function paint(signers) {
+  for (const s of signers || []) {
+    const cell = document.querySelector(`tr[data-position="${s.position}"] .state`);
+    if (cell) { cell.textContent = s.label; cell.className = 'state ' + s.status; }
+  }
+}
 function toBase64(buffer) {
   const bytes = new Uint8Array(buffer); let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -75,6 +81,7 @@ async function startSign() {
         const result = await post(CFG.submitUrl, {signed_pdf_base64: signedB64});
         document.getElementById('actions').hidden = true;
         show(result.message, 'ok');
+        paint(result.signers);
       } catch (e) { show('Firma rechazada: ' + e.message, 'error'); signBtn.disabled = false; }
     }, (type, message) => {
       show('AutoFirma no completó la firma: ' + (message || type), 'error');
@@ -88,10 +95,18 @@ if (rejectBtn) rejectBtn.addEventListener('click', async () => {
   const reason = document.getElementById('reason').value.trim();
   if (!reason) { show('Indica el motivo del rechazo', 'error'); return; }
   rejectBtn.disabled = true;
-  try { const r = await post(CFG.rejectUrl, {reason}); document.getElementById('actions').hidden = true; show(r.message, 'ok'); }
+  try { const r = await post(CFG.rejectUrl, {reason}); document.getElementById('actions').hidden = true; show(r.message, 'ok'); paint(r.signers); }
   catch (e) { show(e.message, 'error'); rejectBtn.disabled = false; }
 });
 """
+
+
+def signer_states(request: dict[str, Any]) -> list[dict[str, Any]]:
+    """Estado de cada firmante para repintar la tabla de la página de firma sin recargarla."""
+    return [
+        {"position": s["position"], "status": s["status"], "label": STATUS_LABEL.get(s["status"], s["status"])}
+        for s in request["signers"]
+    ]
 
 
 def _e(value: Any) -> str:
@@ -142,8 +157,8 @@ def _signing_card(cfg: dict[str, Any], can_reject: bool, extra: str = "") -> str
 def sign_page(request: dict[str, Any], signer: dict[str, Any], cfg: dict[str, Any], notice: str = "") -> str:
     role = "Aprobación" if signer["role"] == "approve" else "Firma"
     rows = "".join(
-        f"<tr><td>{s['position']}</td><td>{_e(s['email'])}</td>"
-        f"<td class=\"{s['status']}\">{STATUS_LABEL.get(s['status'], s['status'])}</td></tr>"
+        f"<tr data-position=\"{s['position']}\"><td>{s['position']}</td><td>{_e(s['email'])}</td>"
+        f"<td class=\"state {s['status']}\">{STATUS_LABEL.get(s['status'], s['status'])}</td></tr>"
         for s in request["signers"]
     )
     msg = f'<p>{_e(request["message"])}</p>' if request.get("message") else ""

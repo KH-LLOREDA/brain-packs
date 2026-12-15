@@ -141,6 +141,7 @@ def test_full_ordered_circuit(client, test_pki):
 
     # Sin posición fija, AutoFirma pide al firmante la zona; solo admite certificados DNIe/FNMT.
     page = client.get(_path(ana_link)).text
+    assert 'data-position="2"' in page and 'class="state pending"' in page
     assert "visibleSignature=want" in page and "signatureField" not in page
     assert "DIRECCION GENERAL DE LA POLICIA" in page and "$$GIVENNAME$$" in page
     assert "Aún no es tu turno" in client.get(_path(bob_link)).text
@@ -149,6 +150,7 @@ def test_full_ordered_circuit(client, test_pki):
 
     first = _sign_link(client, ana_link, test_pki.ana, [test_pki.ca], "docsign_1")
     assert first.status_code == 200 and first.json()["status"] == "pending"
+    assert [x["status"] for x in first.json()["signers"]] == ["signed", "pending"]
     spent = client.get(_path(ana_link))
     assert spent.status_code == 410 and "ya firmaste" in spent.text
 
@@ -158,6 +160,7 @@ def test_full_ordered_circuit(client, test_pki):
     last = _sign_link(client, bob_link, test_pki.bob, [test_pki.ca], "docsign_2")
     assert last.status_code == 200, last.text
     assert last.json()["status"] == "completed"
+    assert [x["label"] for x in last.json()["signers"]] == ["Firmado", "Firmado"]
 
     summary = client.get(f"/v1/requests/{request_id}", headers=auth(OWNER)).json()
     assert summary["status"] == "completed" and summary["revision"] == 2
@@ -222,6 +225,7 @@ def test_reject_stops_circuit(client, test_pki):
     link = created["signing_links"][0]["sign_url"]
     response = client.post(f"{_path(link)}/reject", json={"reason": "Falta el anexo"})
     assert response.status_code == 200
+    assert [x["status"] for x in response.json()["signers"]] == ["rejected", "pending"]
     summary = client.get(f"/v1/requests/{created['request']['id']}", headers=auth(OWNER)).json()
     assert summary["status"] == "rejected" and summary["signers"][0]["reason"] == "Falta el anexo"
 

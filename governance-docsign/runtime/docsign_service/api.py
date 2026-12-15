@@ -717,7 +717,11 @@ def sign_submit(token: str, body: SignedSubmission, request: Request) -> JSONRes
         if storage.next_position(found) is not None:
             callbacks.notify(found)
             return JSONResponse(
-                {"message": "Firma verificada y registrada. Ya puedes cerrar esta página.", "status": "pending"},
+                {
+                    "message": "Firma verificada y registrada. Ya puedes cerrar esta página.",
+                    "status": "pending",
+                    "signers": pages.signer_states(found),
+                },
                 headers=NO_STORE,
             )
         final, warnings = finalize(signed, _trust(request), settings, TIMESTAMPER)
@@ -743,6 +747,7 @@ def sign_submit(token: str, body: SignedSubmission, request: Request) -> JSONRes
             "message": "Firma verificada. Era la última: el documento está completo y sellado.",
             "status": "completed",
             "warnings": warnings,
+            "signers": pages.signer_states(found),
         },
         headers=NO_STORE,
     )
@@ -764,7 +769,10 @@ def sign_reject(token: str, body: Rejection) -> JSONResponse:
         conn.execute("DELETE FROM links WHERE request_id = ?", (request_id,))
         found = storage.get_request(conn, request_id)
     callbacks.notify(found)
-    return JSONResponse({"message": "Rechazo registrado. Se ha detenido el circuito."}, headers=NO_STORE)
+    return JSONResponse(
+        {"message": "Rechazo registrado. Se ha detenido el circuito.", "signers": pages.signer_states(found)},
+        headers=NO_STORE,
+    )
 
 
 # --- visor del artefacto (token preview de Brain) ---------------------------
