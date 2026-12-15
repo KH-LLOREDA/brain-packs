@@ -809,6 +809,8 @@ def page_image(request_id: str, page: int, token: str = Query(...), version: Pdf
     found = _preview_request(token, request_id)
     path, _ = _pdf_version(found, version)
     pdf = pdfium.PdfDocument(str(path))
+    # El sello visible de la firma es un widget de formulario; sin init_forms no se pinta.
+    pdf.init_forms()
     try:
         if not 1 <= page <= len(pdf):
             raise HTTPException(status_code=404, detail="Página fuera de rango")

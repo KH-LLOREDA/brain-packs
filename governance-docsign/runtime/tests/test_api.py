@@ -239,6 +239,13 @@ def test_signature_page_and_fixed_box_use_prepared_fields(client, test_pki):
     assert _sign_link(client, ana_link, test_pki.ana, [test_pki.ca], "docsign_1").status_code == 200
     assert _sign_link(client, bob_link, test_pki.bob, [test_pki.ca], "docsign_2").status_code == 200
 
+    request_id = created["request"]["id"]
+    preview = token(OWNER, surface="preview", external_id=request_id)
+    page_1 = {v: client.get(f"/requests/{request_id}/pages/1.png", params={"token": preview, "version": v})
+              for v in ("original", "final")}
+    assert page_1["final"].status_code == 200
+    assert page_1["final"].content != page_1["original"].content
+
 
 def test_box_outside_page_is_rejected(client):
     response = _post_request(client, [{"email": ANA, "nif": ANA_NIF, "box": {"x": 500, "y": 60, "width": 200}}])
