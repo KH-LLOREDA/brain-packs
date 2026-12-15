@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import BOB_NIF, auth, token
+from conftest import ANA_NIF, BOB_NIF, auth, token
 from fastapi.testclient import TestClient
 from pki import autofirma_sign, dummy_timestamper
 from pyhanko.pdf_utils.reader import PdfFileReader
@@ -50,9 +50,15 @@ def _enroll(client, test_pki, email: str, identity) -> dict:
     return {"url": started["enroll_url"], **result.json()}
 
 
-def _create(client, signers, ordered=True, title="Política de seguridad v1") -> dict:
+def _create(client, signers, ordered=True, title="Política de seguridad v1", **extra) -> dict:
+    response = _post_request(client, signers, ordered, title, **extra)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _post_request(client, signers, ordered=True, title="Política de seguridad v1", **extra):
     document = pdfgen.text_pdf(title, ["Aprobada por la dirección."])
-    response = client.post(
+    return client.post(
         "/v1/requests",
         headers=auth(OWNER),
         json={
@@ -60,10 +66,9 @@ def _create(client, signers, ordered=True, title="Política de seguridad v1") ->
             "document": {"filename": "politica.pdf", "mime_type": "application/pdf", "content_base64": _b64(document)},
             "signers": signers,
             "ordered": ordered,
+            **extra,
         },
     )
-    assert response.status_code == 200, response.text
-    return response.json()
 
 
 def test_openapi_marks_document_as_brain_file(client):
@@ -118,9 +123,10 @@ def test_full_ordered_circuit(client, test_pki):
     assert created["request"]["warnings"] == []
     ana_link, bob_link = (link["sign_url"] for link in created["signing_links"])
 
-    # La página de firma pide a AutoFirma el campo preparado y filtra certificados DNIe/FNMT.
+    # Sin posición fija, AutoFirma pide al firmante la zona; solo admite certificados DNIe/FNMT.
     page = client.get(_path(ana_link)).text
-    assert "signatureField=docsign_1" in page and "DIRECCION GENERAL DE LA POLICIA" in page
+    assert "visibleSignature=want" in page and "signatureField" not in page
+    assert "DIRECCION GENERAL DE LA POLICIA" in page and "$$GIVENNAME$$" in page
     assert "Aún no es tu turno" in client.get(_path(bob_link)).text
     early = _sign_link(client, bob_link, test_pki.bob, [test_pki.ca], "docsign_2")
     assert early.status_code == 409
@@ -148,6 +154,14 @@ def test_full_ordered_circuit(client, test_pki):
     assert final.status_code == 200
     kinds = [s.sig_object_type for s in PdfFileReader(io.BytesIO(final.content)).embedded_signatures]
     assert kinds == ["/Sig", "/Sig", "/DocTimeStamp"]
+    brain = token(OWNER, surface="download", external_id=request_id)
+    default = client.get(f"/requests/{request_id}/download", params={"token": brain})
+    assert default.status_code == 200 and default.content == final.content
+    assert f"/requests/{request_id}/pages/1.png" in viewer.text
+    page = client.get(f"/requests/{request_id}/pages/1.png", params={"token": preview})
+    assert page.status_code == 200 and page.content.startswith(b"\x89PNG")
+    assert client.get(f"/requests/{request_id}/pages/99.png", params={"token": preview}).status_code == 404
+    assert client.get(f"/viewer/{request_id}", params={"token": brain}).status_code == 403
     report = client.get(f"/requests/{request_id}/report", params={"token": preview}).json()
     assert report["all_valid"] is True
 
@@ -212,6 +226,27 @@ def test_create_validates_input(client):
     assert bad_email.status_code == 422
 
 
+def test_signature_page_and_fixed_box_use_prepared_fields(client, test_pki):
+    created = _create(
+        client,
+        [{"email": ANA, "nif": ANA_NIF}, {"email": BOB, "nif": BOB_NIF, "box": {"page": 1, "x": 360, "y": 60}}],
+        ordered=False,
+        placement="signature_page",
+    )
+    ana_link, bob_link = (link["sign_url"] for link in created["signing_links"])
+    assert "signatureField=docsign_1" in client.get(_path(ana_link)).text
+    assert "signatureField=docsign_2" in client.get(_path(bob_link)).text
+    assert _sign_link(client, ana_link, test_pki.ana, [test_pki.ca], "docsign_1").status_code == 200
+    assert _sign_link(client, bob_link, test_pki.bob, [test_pki.ca], "docsign_2").status_code == 200
+
+
+def test_box_outside_page_is_rejected(client):
+    response = _post_request(client, [{"email": ANA, "nif": ANA_NIF, "box": {"x": 500, "y": 60, "width": 200}}])
+    assert response.status_code == 422 and "no cabe" in response.json()["detail"]
+    response = _post_request(client, [{"email": ANA, "nif": ANA_NIF, "box": {"page": 3, "x": 60, "y": 60}}])
+    assert response.status_code == 422 and "no existe" in response.json()["detail"]
+
+
 def test_internal_domain_signer_is_accepted(client):
     created = _create(client, [{"email": "Test@Brain.Local", "nif": "12345678Z"}])
     assert created["request"]["signers"][0]["email"] == "test@brain.local"
@@ -234,7 +269,7 @@ def test_office_document_is_converted_before_locking(client):
 
 def test_verify_tool_reports_signatures(client, test_pki):
     signed = autofirma_sign(
-        api.prepare_document(pdfgen.text_pdf("x", ["y"]), 1), test_pki.ana, [test_pki.ca], "docsign_1"
+        api.prepare_document(pdfgen.text_pdf("x", ["y"]), [api.HIDDEN]), test_pki.ana, [test_pki.ca], "docsign_1"
     )
     report = client.post(
         "/v1/verify",

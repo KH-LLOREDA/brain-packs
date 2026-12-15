@@ -125,9 +125,12 @@ def tsa(parent: Identity) -> Identity:
     )
 
 
-def autofirma_sign(pdf: bytes, identity: Identity, chain: list[Identity], field: str, mutate=None) -> bytes:
+def autofirma_sign(
+    pdf: bytes, identity: Identity, chain: list[Identity], field: str, mutate=None, box=None
+) -> bytes:
     """Firma PAdES incremental como haría AutoFirma; ``mutate`` altera el PDF en la
-    misma revisión para simular un firmante malicioso."""
+    misma revisión para simular un firmante malicioso. ``box`` crea un campo visible
+    nuevo en la primera página, como cuando el firmante marca la zona en AutoFirma."""
     signer = signers.SimpleSigner(
         signing_cert=to_asn1(identity.cert),
         signing_key=load_private_key_from_pemder_data(identity.key_pem(), passphrase=None),
@@ -137,7 +140,8 @@ def autofirma_sign(pdf: bytes, identity: Identity, chain: list[Identity], field:
     if mutate:
         mutate(writer)
     meta = signers.PdfSignatureMetadata(field_name=field, subfilter=fields.SigSeedSubFilter.PADES)
-    return signers.sign_pdf(writer, meta, signer=signer).getvalue()
+    spec = fields.SigFieldSpec(sig_field_name=field, box=box) if box else None
+    return signers.sign_pdf(writer, meta, signer=signer, new_field_spec=spec).getvalue()
 
 
 def to_asn1(cert: x509.Certificate) -> asn1_x509.Certificate:

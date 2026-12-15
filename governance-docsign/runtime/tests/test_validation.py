@@ -11,7 +11,10 @@ from pyhanko.pdf_utils.reader import PdfFileReader
 
 from docsign_service import nif, pdfgen
 from docsign_service.validation import (
+    HIDDEN,
     DocumentError,
+    FieldBox,
+    SheetSlot,
     SignatureRejected,
     certificate_level,
     describe,
@@ -22,8 +25,24 @@ from docsign_service.validation import (
 )
 
 
-def _document(signers: int = 2) -> bytes:
-    return prepare_document(pdfgen.text_pdf("Política de seguridad", ["Texto aprobado por dirección."]), signers)
+def _document(signers: int = 2, slots=None) -> bytes:
+    return prepare_document(
+        pdfgen.text_pdf("Política de seguridad", ["Texto aprobado por dirección."]),
+        [HIDDEN] * signers if slots is None else slots,
+        "Política de seguridad",
+    )
+
+
+def _fields(pdf: bytes) -> dict[str, tuple[int, list[float]]]:
+    """Campo de firma → (página base 0, /Rect)."""
+    reader = PdfFileReader(io.BytesIO(pdf))
+    pages = [ref.get_object() for ref in reader.root["/Pages"]["/Kids"]]
+    found = {}
+    for ref in reader.root["/AcroForm"]["/Fields"]:
+        field = ref.get_object()
+        page = field["/P"].get_object()
+        found[str(field["/T"])] = (pages.index(page), [float(v) for v in field["/Rect"]])
+    return found
 
 
 def _tamper_content(writer) -> None:
@@ -85,12 +104,50 @@ def test_prepare_adds_one_empty_field_per_signer_and_pdf_17():
 def test_prepare_rejects_already_signed_pdf(env, test_pki):
     signed = autofirma_sign(_document(1), test_pki.ana, [test_pki.ca], "docsign_1")
     with pytest.raises(DocumentError, match="ya contiene firmas"):
-        prepare_document(signed, 1)
+        prepare_document(signed, [HIDDEN])
 
 
 def test_prepare_rejects_garbage():
     with pytest.raises(DocumentError):
-        prepare_document(b"%PDF-1.7 no es un pdf", 1)
+        prepare_document(b"%PDF-1.7 no es un pdf", [HIDDEN])
+
+
+def test_signers_choosing_placement_get_a_form_without_fields(env, test_pki):
+    trust = load_trust(env)
+    v0 = _document(slots=[None, None])
+    form = PdfFileReader(io.BytesIO(v0)).root["/AcroForm"]
+    assert list(form["/Fields"]) == [] and form["/SigFlags"] == 3
+    v1 = autofirma_sign(v0, test_pki.ana, [test_pki.ca], "Signature1", box=(60, 60, 290, 140))
+    assert verify_signed_revision(v0, v1, trust, env).field_name == "Signature1"
+    v2 = autofirma_sign(v1, test_pki.bob, [test_pki.ca], "Signature2", box=(310, 60, 540, 140))
+    assert verify_signed_revision(v1, v2, trust, env).nif == BOB_NIF
+
+
+def test_signature_sheet_is_appended_with_one_box_per_signer(env, test_pki):
+    trust = load_trust(env)
+    v0 = _document(slots=[SheetSlot("1. Firma: ana@x"), SheetSlot("2. Aprueba: bob@x")])
+    assert int(PdfFileReader(io.BytesIO(v0)).root["/Pages"]["/Count"]) == 2
+    fields = _fields(v0)
+    assert fields["docsign_1"][0] == fields["docsign_2"][0] == 1
+    assert fields["docsign_1"][1][0] < fields["docsign_2"][1][0]
+    v1 = autofirma_sign(v0, test_pki.ana, [test_pki.ca], "docsign_1")
+    v2 = autofirma_sign(v1, test_pki.bob, [test_pki.ca], "docsign_2")
+    assert verify_signed_revision(v1, v2, trust, env).field_name == "docsign_2"
+
+
+def test_signature_sheet_grows_beyond_one_page():
+    v0 = _document(slots=[SheetSlot(f"{n}. Firma") for n in range(1, pdfgen.SHEET_SLOTS + 2)])
+    assert int(PdfFileReader(io.BytesIO(v0)).root["/Pages"]["/Count"]) == 3
+    assert _fields(v0)[f"docsign_{pdfgen.SHEET_SLOTS + 1}"][0] == 2
+
+
+def test_fixed_box_defaults_to_last_page_and_must_fit():
+    fields = _fields(_document(slots=[FieldBox(None, 360, 60, 180, 60), HIDDEN]))
+    assert fields["docsign_1"] == (0, [360.0, 60.0, 540.0, 120.0])
+    with pytest.raises(DocumentError, match="no cabe"):
+        _document(slots=[FieldBox(1, 500, 60, 180, 60)])
+    with pytest.raises(DocumentError, match="no existe"):
+        _document(slots=[FieldBox(2, 60, 60, 180, 60)])
 
 
 def test_honest_signatures_in_sequence(env, test_pki):
@@ -144,7 +201,7 @@ def test_pages_change_beyond_itext_marker_is_rejected(env, test_pki, extra):
 
 def test_rewritten_document_is_rejected(env, test_pki):
     v0 = _document()
-    other = prepare_document(pdfgen.text_pdf("Otro documento", ["Distinto"]), 2)
+    other = prepare_document(pdfgen.text_pdf("Otro documento", ["Distinto"]), [HIDDEN, HIDDEN])
     signed = autofirma_sign(other, test_pki.ana, [test_pki.ca], "docsign_1")
     with pytest.raises(SignatureRejected) as exc:
         verify_signed_revision(v0, signed, load_trust(env), env)

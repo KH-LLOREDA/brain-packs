@@ -6,6 +6,8 @@ match:
 surfaces:
   preview:
     embed: "{service_url}/viewer/{external_id}"
+  download:
+    url: "{service_url}/requests/{external_id}/download"
 actions: []
 capabilities: [document_signature]
 auth: embed_token

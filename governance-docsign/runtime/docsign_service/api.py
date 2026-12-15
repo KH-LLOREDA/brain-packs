@@ -4,15 +4,17 @@ import base64
 import binascii
 import datetime as dt
 import hashlib
+import io
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 import email_validator
+import pypdfium2 as pdfium
 from email_validator import EmailNotValidError, validate_email
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
@@ -24,22 +26,36 @@ from .security import hash_token, new_link_token, require_surface, user_email, v
 from .settings import get_settings
 from .validation import (
     FIELD_PREFIX,
+    HIDDEN,
     DocumentError,
+    FieldBox,
+    SheetSlot,
     SignatureRejected,
+    Slot,
     describe,
     finalize,
+    has_signature_field,
     load_trust,
     prepare_document,
     verify_signed_revision,
 )
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+PAGE_RENDER_SCALE = 1.5
 # Los tests sustituyen la TSA por una local; en producción se usa DOCSIGN_TSA_URL.
 TIMESTAMPER = None
 NO_STORE = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}
 CERT_FILTERS = (
     "filters.1=nonexpired:;issuer.rfc2254:(O=DIRECCION GENERAL DE LA POLICIA);keyusage.nonrepudiation:true\n"
     "filters.2=nonexpired:;issuer.rfc2254:(O=FNMT-RCM)\n"
+)
+# Formato Properties: «\n» dentro del valor es un salto de línea. El nombre sale de
+# GIVENNAME/SURNAME porque el CN de los certificados FNMT incluye el NIF.
+SIGNATURE_STAMP = (
+    "layer2Text=Firmado digitalmente por $$GIVENNAME$$ $$SURNAME$$\\n"
+    "Fecha: $$SIGNDATE=dd/MM/yyyy HH:mm$$\\nEmisor: $$ISSUERCN$$\n"
+    "layer2FontFamily=1\n"
+    "layer2FontSize=8\n"
 )
 
 
@@ -81,6 +97,16 @@ class BrainFile(BaseModel):
     content_base64: str = Field(min_length=1)
 
 
+class SignatureBox(BaseModel):
+    """Posición fija de la firma visible, en puntos PDF (A4 = 595 × 842) desde la esquina inferior izquierda."""
+
+    page: int | None = Field(default=None, ge=1, description="Página (1 = primera); si se omite, la última")
+    x: float = Field(ge=0, le=5000, description="Distancia al borde izquierdo, en puntos")
+    y: float = Field(ge=0, le=5000, description="Distancia al borde inferior, en puntos")
+    width: float = Field(default=180, ge=60, le=600)
+    height: float = Field(default=60, ge=30, le=300)
+
+
 class SignerSpec(BaseModel):
     email: str = Field(max_length=320)
     role: Literal["sign", "approve"] = Field(
@@ -92,6 +118,9 @@ class SignerSpec(BaseModel):
             "NIF/NIE esperado. Solo para firmantes que no hayan vinculado su certificado en Brain "
             "(p. ej. externos); si se omite, se exige la vinculación previa."
         ),
+    )
+    box: SignatureBox | None = Field(
+        default=None, description="Posición fija de su firma visible; tiene prioridad sobre placement"
     )
 
     @field_validator("email")
@@ -120,6 +149,14 @@ class CreateSignatureRequest(BaseModel):
     signers: list[SignerSpec] = Field(min_length=1, max_length=20)
     ordered: bool = Field(default=True, description="true = cada firmante espera al anterior")
     message: str = Field(default="", max_length=2000, description="Texto que verán los firmantes")
+    placement: Literal["signer", "signature_page"] = Field(
+        default="signer",
+        description=(
+            "Dónde aparece la firma visible de quien no tenga box: signer = cada firmante marca la zona "
+            "en AutoFirma al firmar; signature_page = Brain añade al final una hoja de firmas con un "
+            "recuadro por firmante"
+        ),
+    )
 
 
 class VerifyRequest(BaseModel):
@@ -276,7 +313,7 @@ def start_enrollment(request: Request, email: str = Depends(api_user)) -> dict[s
             "autorizo que Brain asocie su NIF a mi usuario para verificar mis firmas futuras.",
         ],
     )
-    storage.write_bytes(storage.enrollment_path(token_hash), prepare_document(challenge, 1))
+    storage.write_bytes(storage.enrollment_path(token_hash), prepare_document(challenge, [HIDDEN]))
     with storage.connect() as conn:
         conn.execute(
             "INSERT INTO enrollments (token_hash, email, expires_at) VALUES (?, ?, ?)",
@@ -301,7 +338,11 @@ def create_signature_request(
     try:
         data = convert.decode(body.document.content_base64)
         pdf, filename = convert.to_pdf(body.document.filename, data)
-        prepared = prepare_document(pdf, len(body.signers))
+        slots = [
+            _slot(body.placement, position, spec, signer_email)
+            for position, (spec, signer_email) in enumerate(zip(body.signers, emails), start=1)
+        ]
+        prepared = prepare_document(pdf, slots, body.title)
     except DocumentError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -357,6 +398,14 @@ def create_signature_request(
         "artifact": _artifact(created_request),
         "note": "Envía a cada firmante su enlace. Con orden secuencial, solo puede firmar quien tenga el turno.",
     }
+
+
+def _slot(placement: str, position: int, spec: SignerSpec, email: str) -> Slot:
+    if spec.box:
+        return FieldBox(spec.box.page, spec.box.x, spec.box.y, spec.box.width, spec.box.height)
+    if placement == "signature_page":
+        return SheetSlot(f"{position}. {'Aprueba' if spec.role == 'approve' else 'Firma'}: {email}")
+    return None
 
 
 @app.get("/v1/requests", operation_id="list_signature_requests", tags=["Firma"])
@@ -481,7 +530,7 @@ def enroll_view(token: str) -> HTMLResponse:
     cfg = {
         "documentUrl": f"/enroll/{token}/document.pdf",
         "submitUrl": f"/enroll/{token}/submit",
-        "params": _autofirma_params(1, "Vinculación de certificado con Brain"),
+        "params": _autofirma_params(1, "Vinculación de certificado con Brain", has_field=True),
     }
     return HTMLResponse(pages.enroll_page(enrollment["email"], cfg), headers=NO_STORE)
 
@@ -543,12 +592,16 @@ def _resolve_sign_link(token: str) -> tuple[str, int]:
     return resolved
 
 
-def _autofirma_params(position: int, reason: str) -> str:
+def _autofirma_params(position: int, reason: str, *, has_field: bool) -> str:
+    """Con campo previo AutoFirma lo rellena (visible si tiene recuadro); sin él, el firmante
+    marca la zona en la vista previa. AutoFirma ignora esa zona si también recibe ``signatureField``."""
+    placement = f"signatureField={FIELD_PREFIX}{position}\n" if has_field else "visibleSignature=want\n"
     return (
-        f"signatureField={FIELD_PREFIX}{position}\n"
+        f"{placement}"
         "alwaysCreateRevision=true\n"
         "compressPdf=false\n"
         f"signReason={reason.replace(chr(10), ' ')}\n"
+        f"{SIGNATURE_STAMP}"
         f"{CERT_FILTERS}"
     )
 
@@ -583,11 +636,14 @@ def sign_view(token: str) -> HTMLResponse:
             "(\"vincula mi DNIe\") y vuelve a esta página."
         )
     reason = "Aprobado" if signer["role"] == "approve" else "Firma"
+    current = storage.revision_path(request_id, found["revision"]).read_bytes()
+    has_field = has_signature_field(current, f"{FIELD_PREFIX}{position}")
     cfg = {
         "documentUrl": f"/sign/{token}/document.pdf",
         "submitUrl": f"/sign/{token}/submit",
         "rejectUrl": f"/sign/{token}/reject",
-        "params": _autofirma_params(position, f"{reason}: {found['title']}"),
+        "params": _autofirma_params(position, f"{reason}: {found['title']}", has_field=has_field),
+        "choosePlacement": not has_field,
     }
     return HTMLResponse(pages.sign_page(found, signer, cfg, notice), headers=NO_STORE)
 
@@ -696,9 +752,10 @@ def sign_reject(token: str, body: Rejection) -> JSONResponse:
 
 # --- visor del artefacto (token preview de Brain) ---------------------------
 
-def _preview_request(token: str, request_id: str) -> dict[str, Any]:
+def _preview_request(token: str, request_id: str, *, download: bool = False) -> dict[str, Any]:
     claims = verify_token(token)
-    require_surface(claims, "preview")
+    if not (download and claims.get("surface") == "download"):
+        require_surface(claims, "preview")
     if str(claims.get("external_id") or "") != request_id:
         raise HTTPException(status_code=403, detail="El token pertenece a otro artefacto")
     with storage.connect() as conn:
@@ -711,26 +768,56 @@ def _preview_request(token: str, request_id: str) -> dict[str, Any]:
 @app.get("/viewer/{request_id}", response_class=HTMLResponse, include_in_schema=False)
 def viewer(request_id: str, token: str = Query(...)) -> HTMLResponse:
     found = _preview_request(token, request_id)
-    return HTMLResponse(pages.viewer_page(found, token), headers={"Cache-Control": "no-store"})
+    path, _ = _pdf_version(found, None)
+    pdf = pdfium.PdfDocument(str(path))
+    try:
+        page_count = len(pdf)
+    finally:
+        pdf.close()
+    return HTMLResponse(
+        pages.viewer_page(found, token, page_count), headers={"Cache-Control": "no-store"}
+    )
 
 
-@app.get("/requests/{request_id}/download", include_in_schema=False)
-def download(
-    request_id: str,
-    token: str = Query(...),
-    version: Literal["final", "current", "original"] = "current",
-) -> FileResponse:
-    found = _preview_request(token, request_id)
-    folder = storage.request_dir(request_id)
+PdfVersion = Optional[Literal["final", "current", "original"]]
+
+
+def _pdf_version(found: dict[str, Any], version: PdfVersion) -> tuple[Path, str]:
+    """Ruta y nombre del PDF. Sin ``version``: el firmado si el circuito terminó; si no, la revisión actual."""
+    request_id = found["id"]
+    version = version or ("final" if found["status"] == "completed" else "current")
     if version == "final":
         if found["status"] != "completed":
             raise HTTPException(status_code=409, detail="El circuito aún no ha terminado")
-        path, name = folder / "final.pdf", found["filename"].removesuffix(".pdf") + "-firmado.pdf"
-    elif version == "original":
-        path, name = storage.revision_path(request_id, 0), found["filename"]
-    else:
-        path, name = storage.revision_path(request_id, found["revision"]), found["filename"]
+        name = found["filename"].removesuffix(".pdf") + "-firmado.pdf"
+        return storage.request_dir(request_id) / "final.pdf", name
+    if version == "original":
+        return storage.revision_path(request_id, 0), found["filename"]
+    return storage.revision_path(request_id, found["revision"]), found["filename"]
+
+
+@app.get("/requests/{request_id}/download", include_in_schema=False)
+def download(request_id: str, token: str = Query(...), version: PdfVersion = None) -> FileResponse:
+    found = _preview_request(token, request_id, download=True)
+    path, name = _pdf_version(found, version)
     return FileResponse(path, media_type="application/pdf", filename=name, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/requests/{request_id}/pages/{page}.png", include_in_schema=False)
+def page_image(request_id: str, page: int, token: str = Query(...), version: PdfVersion = None) -> Response:
+    """Página renderizada en el servidor: Chrome no muestra PDF dentro de un iframe con sandbox."""
+    found = _preview_request(token, request_id)
+    path, _ = _pdf_version(found, version)
+    pdf = pdfium.PdfDocument(str(path))
+    try:
+        if not 1 <= page <= len(pdf):
+            raise HTTPException(status_code=404, detail="Página fuera de rango")
+        image = pdf[page - 1].render(scale=PAGE_RENDER_SCALE).to_pil()
+    finally:
+        pdf.close()
+    buf = io.BytesIO()
+    image.save(buf, format="PNG", optimize=True)
+    return Response(buf.getvalue(), media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/requests/{request_id}/report", include_in_schema=False)

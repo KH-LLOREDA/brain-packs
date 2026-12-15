@@ -16,6 +16,7 @@ main{max-width:1100px;margin:0 auto;padding:24px}header h1{margin:0 0 4px;font-s
 .muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}@media (max-width:860px){.grid{grid-template-columns:1fr}}
 iframe.doc{width:100%;height:78vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+img.page{display:block;width:100%;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
 button,.btn{display:inline-block;border:0;border-radius:8px;padding:12px 18px;font:600 15px system-ui;cursor:pointer;
 background:var(--accent);color:var(--accent-ink);text-decoration:none}button.secondary{background:transparent;color:var(--bad);
 border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
@@ -65,7 +66,9 @@ async function startSign() {
     if (!res.ok) throw new Error('No se pudo descargar el documento');
     const data = toBase64(await res.arrayBuffer());
     if (!afirmaLoaded) { AutoScript.cargarAppAfirma(); afirmaLoaded = true; }
-    show('Abriendo AutoFirma. Elige tu certificado e introduce el PIN si te lo pide.');
+    show(CFG.choosePlacement
+      ? 'Abriendo AutoFirma. Marca en la vista previa dónde quieres tu firma; después elige tu certificado e introduce el PIN.'
+      : 'Abriendo AutoFirma. Elige tu certificado e introduce el PIN si te lo pide.');
     AutoScript.sign(data, 'SHA256withRSA', 'PAdES', CFG.params, async (signedB64) => {
       show('Verificando la firma…');
       try {
@@ -175,7 +178,7 @@ def _scripts() -> str:
     return f'<script src="/static/autoscript.js"></script><script>{SIGN_SCRIPT}</script>'
 
 
-def viewer_page(request: dict[str, Any], token: str) -> str:
+def viewer_page(request: dict[str, Any], token: str, page_count: int) -> str:
     rid = request["id"]
     rows = []
     for s in request["signers"]:
@@ -221,5 +224,10 @@ def viewer_page(request: dict[str, Any], token: str) -> str:
         f'<div class="card">{" ".join(downloads)} {ask}<p class="muted">Orden '
         f'{"secuencial" if request["ordered"] else "libre"} · revisión {request["revision"]} · '
         f"<code>{rid}</code></p></div>"
+        + "".join(
+            f'<img class="page" loading="lazy" src="/requests/{rid}/pages/{n}.png?{q}" '
+            f'alt="Página {n} de {page_count}">'
+            for n in range(1, page_count + 1)
+        )
     )
     return _page(request["title"], body)

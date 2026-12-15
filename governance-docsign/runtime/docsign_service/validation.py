@@ -13,7 +13,7 @@ import hashlib
 import io
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, Sequence
 
 from asn1crypto import core, pem
 from asn1crypto import x509 as asn1_x509
@@ -31,6 +31,7 @@ from pyhanko.sign.validation import add_validation_info, validate_pdf_signature,
 from pyhanko_certvalidator import ValidationContext
 
 from . import nif as nif_utils
+from . import pdfgen
 from .settings import LEVELS, Settings
 
 FIELD_PREFIX = "docsign_"
@@ -178,8 +179,31 @@ def tsa_context(trust: Trust, settings: Settings) -> ValidationContext:
     )
 
 
-def prepare_document(pdf: bytes, signer_count: int) -> bytes:
-    """PDF 1.7 con un campo de firma vacío por firmante y ``/SigFlags 3``.
+@dataclass(frozen=True)
+class FieldBox:
+    """Recuadro visible en una página del documento, en puntos PDF con origen abajo a la izquierda."""
+
+    page: int | None  # 1 = primera; None = última
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+@dataclass(frozen=True)
+class SheetSlot:
+    """Recuadro con ``label`` en la hoja de firmas que se añade al final del documento."""
+
+    label: str
+
+
+HIDDEN = "hidden"
+# None: sin campo previo; el firmante marca la zona en AutoFirma, que crea su propio campo.
+Slot = FieldBox | SheetSlot | Literal["hidden"] | None
+
+
+def prepare_document(pdf: bytes, slots: Sequence[Slot], title: str = "") -> bytes:
+    """PDF 1.7 con ``/AcroForm`` y ``/SigFlags 3``, más el campo ``docsign_<n>`` que pida cada firmante.
 
     Sin formulario previo el análisis de diferencias de pyHanko no puede evaluar
     la primera firma. AutoFirma rellena el campo con ``signatureField``.
@@ -194,10 +218,26 @@ def prepare_document(pdf: bytes, signer_count: int) -> bytes:
             )
         writer = copy_into_new_writer(reader)
         writer.output_version = (1, 7)
-        for position in range(1, signer_count + 1):
-            fields.append_signature_field(
-                writer, fields.SigFieldSpec(sig_field_name=f"{FIELD_PREFIX}{position}")
-            )
+        document_pages = int(writer.root["/Pages"]["/Count"])
+        sheet = [(pos, slot.label) for pos, slot in enumerate(slots, start=1) if isinstance(slot, SheetSlot)]
+        sheet_boxes = _append_signature_sheet(writer, title, sheet) if sheet else {}
+        for position, slot in enumerate(slots, start=1):
+            name = f"{FIELD_PREFIX}{position}"
+            if slot == HIDDEN:
+                spec = fields.SigFieldSpec(sig_field_name=name)
+            elif isinstance(slot, SheetSlot):
+                page_ix, box = sheet_boxes[position]
+                spec = fields.SigFieldSpec(sig_field_name=name, on_page=page_ix, box=box)
+            elif isinstance(slot, FieldBox):
+                page_ix = (slot.page or document_pages) - 1
+                spec = fields.SigFieldSpec(
+                    sig_field_name=name, on_page=page_ix, box=_checked_box(writer, page_ix, document_pages, slot)
+                )
+            else:
+                continue
+            fields.append_signature_field(writer, spec)
+        if "/AcroForm" not in writer.root:
+            writer.root["/AcroForm"] = writer.add_object(generic.DictionaryObject({"/Fields": generic.ArrayObject()}))
         writer.root["/AcroForm"]["/SigFlags"] = generic.NumberObject(3)
         out = io.BytesIO()
         writer.write(out)
@@ -206,6 +246,74 @@ def prepare_document(pdf: bytes, signer_count: int) -> bytes:
         raise
     except Exception as exc:
         raise DocumentError(f"No se pudo leer el PDF: {exc}") from exc
+
+
+def has_signature_field(pdf: bytes, name: str) -> bool:
+    reader = PdfFileReader(io.BytesIO(pdf), strict=False)
+    return any(True for _ in fields.enumerate_sig_fields(reader, with_name=name))
+
+
+def _checked_box(writer, page_ix: int, page_count: int, box: FieldBox) -> tuple[int, int, int, int]:
+    if not 0 <= page_ix < page_count:
+        raise DocumentError(f"La página {page_ix + 1} no existe: el documento tiene {page_count}")
+    page_ref, _resources = writer.find_page_for_modification(page_ix)
+    llx, lly, urx, ury = (float(v) for v in _inherited(page_ref.get_object(), "/MediaBox"))
+    rect = (round(llx + box.x), round(lly + box.y), round(llx + box.x + box.width), round(lly + box.y + box.height))
+    if rect[2] > urx or rect[3] > ury:
+        raise DocumentError(
+            f"La firma no cabe en la página {page_ix + 1}, que mide {urx - llx:.0f} × {ury - lly:.0f} puntos"
+        )
+    return rect
+
+
+def _inherited(page: generic.DictionaryObject, key: str):
+    node = page
+    while node is not None:
+        if key in node:
+            return node[key]
+        parent = node.get("/Parent")
+        node = parent.get_object() if parent is not None else None
+    raise DocumentError(f"La página no declara {key}")
+
+
+def _append_signature_sheet(
+    writer, title: str, entries: list[tuple[int, str]]
+) -> dict[int, tuple[int, tuple[int, int, int, int]]]:
+    """Añade hojas A4 con un recuadro por firmante; devuelve página (base 0) y caja de cada posición."""
+    fonts = generic.DictionaryObject(
+        {
+            "/F1": writer.add_object(_font("/Helvetica")),
+            "/F2": writer.add_object(_font("/Helvetica-Bold")),
+        }
+    )
+    boxes = {}
+    for start in range(0, len(entries), pdfgen.SHEET_SLOTS):
+        chunk = entries[start : start + pdfgen.SHEET_SLOTS]
+        content, rects = pdfgen.signature_sheet(title, [label for _pos, label in chunk])
+        page = generic.DictionaryObject(
+            {
+                "/Type": generic.NameObject("/Page"),
+                "/MediaBox": generic.ArrayObject(generic.NumberObject(v) for v in pdfgen.A4),
+                "/Contents": writer.add_object(generic.StreamObject(stream_data=content)),
+                "/Resources": generic.DictionaryObject({"/Font": fonts}),
+            }
+        )
+        writer.insert_page(page)
+        page_ix = int(writer.root["/Pages"]["/Count"]) - 1
+        for (position, _label), rect in zip(chunk, rects):
+            boxes[position] = (page_ix, rect)
+    return boxes
+
+
+def _font(base: str) -> generic.DictionaryObject:
+    return generic.DictionaryObject(
+        {
+            "/Type": generic.NameObject("/Font"),
+            "/Subtype": generic.NameObject("/Type1"),
+            "/BaseFont": generic.NameObject(base),
+            "/Encoding": generic.NameObject("/WinAnsiEncoding"),
+        }
+    )
 
 
 def verify_signed_revision(previous: bytes, signed: bytes, trust: Trust, settings: Settings) -> SignerEvidence:
