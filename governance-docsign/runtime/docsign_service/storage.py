@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS requests (
     warnings TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    completed_at TEXT
+    completed_at TEXT,
+    callback_url TEXT
 );
 CREATE TABLE IF NOT EXISTS request_signers (
     request_id TEXT NOT NULL REFERENCES requests(id),
@@ -108,6 +109,9 @@ def connect() -> Iterator[sqlite3.Connection]:
 def init() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(requests)")}
+        if "callback_url" not in columns:
+            conn.execute("ALTER TABLE requests ADD COLUMN callback_url TEXT")
 
 
 def request_lock(request_id: str) -> threading.Lock:

@@ -5,13 +5,14 @@ import io
 import json
 from pathlib import Path
 
+import jwt
 import pytest
-from conftest import ANA_NIF, BOB_NIF, auth, token
+from conftest import ANA_NIF, BOB_NIF, SECRET, auth, token
 from fastapi.testclient import TestClient
 from pki import autofirma_sign, dummy_timestamper
 from pyhanko.pdf_utils.reader import PdfFileReader
 
-from docsign_service import api, pdfgen
+from docsign_service import api, callbacks, pdfgen
 
 ANA = "ana@khlloreda.com"
 BOB = "bob@externo.es"
@@ -23,6 +24,21 @@ def client(env, test_pki, monkeypatch):
     monkeypatch.setattr(api, "TIMESTAMPER", dummy_timestamper(test_pki.tsa))
     with TestClient(api.app) as c:
         yield c
+
+
+@pytest.fixture
+def delivered(monkeypatch):
+    sent: list[dict] = []
+    monkeypatch.setattr(callbacks, "SPAWN", lambda fn: fn())
+    monkeypatch.setattr(callbacks, "RETRY_DELAYS", (0,))
+    monkeypatch.setattr(
+        callbacks,
+        "_post",
+        lambda url, body: sent.append(
+            {"url": url, **jwt.decode(json.loads(body)["token"], SECRET, algorithms=["HS256"], audience="brain.callback")}
+        ),
+    )
+    return sent
 
 
 def _b64(data: bytes) -> str:
@@ -224,6 +240,56 @@ def test_create_validates_input(client):
     assert unsupported.status_code == 422 and "Formato no admitido" in unsupported.json()["detail"]
     bad_email = client.post("/v1/requests", headers=auth(OWNER), json={**base, "signers": [{"email": "ana@"}]})
     assert bad_email.status_code == 422
+    bad_callback = client.post(
+        "/v1/requests",
+        headers=auth(OWNER),
+        json={**base, "signers": [{"email": ANA}], "callback_url": "file:///etc/passwd"},
+    )
+    assert bad_callback.status_code == 422
+
+
+CALLBACK = "http://brain-api:8000/api/v1/library/signature-callback"
+
+
+def test_callback_after_each_signature_and_on_completion(client, test_pki, delivered):
+    _enroll(client, test_pki, ANA, test_pki.ana)
+    created = _create(client, [{"email": ANA}, {"email": BOB, "nif": BOB_NIF}], callback_url=CALLBACK)
+    request_id = created["request"]["id"]
+    ana_link, bob_link = (link["sign_url"] for link in created["signing_links"])
+    assert _sign_link(client, ana_link, test_pki.ana, [test_pki.ca], "docsign_1").status_code == 200
+    assert _sign_link(client, bob_link, test_pki.bob, [test_pki.ca], "docsign_2").status_code == 200
+    assert [(d["url"], d["external_id"], d["status"], d["handler"], d["surface"]) for d in delivered] == [
+        (CALLBACK, request_id, "pending", "docsign", "callback"),
+        (CALLBACK, request_id, "completed", "docsign", "callback"),
+    ]
+
+
+def test_callback_on_reject_and_cancel(client, delivered):
+    rejected = _create(client, [{"email": ANA, "nif": ANA_NIF}], callback_url=CALLBACK)
+    client.post(f"{_path(rejected['signing_links'][0]['sign_url'])}/reject", json={"reason": "No"})
+    cancelled = _create(client, [{"email": ANA, "nif": ANA_NIF}], callback_url=CALLBACK)
+    client.post(f"/v1/requests/{cancelled['request']['id']}/cancel", headers=auth(OWNER))
+    silent = _create(client, [{"email": ANA, "nif": ANA_NIF}])
+    client.post(f"/v1/requests/{silent['request']['id']}/cancel", headers=auth(OWNER))
+    assert [(d["external_id"], d["status"]) for d in delivered] == [
+        (rejected["request"]["id"], "rejected"),
+        (cancelled["request"]["id"], "cancelled"),
+    ]
+
+
+def test_callback_retries_until_delivered(env, monkeypatch):
+    attempts: list[str] = []
+
+    def flaky(url, body):
+        attempts.append(url)
+        if len(attempts) < 3:
+            raise OSError("connection refused")
+
+    monkeypatch.setattr(callbacks, "SPAWN", lambda fn: fn())
+    monkeypatch.setattr(callbacks, "RETRY_DELAYS", (0, 0, 0, 0))
+    monkeypatch.setattr(callbacks, "_post", flaky)
+    callbacks.notify({"id": "sr_0123456789abcdef", "status": "completed", "callback_url": CALLBACK})
+    assert attempts == [CALLBACK] * 3
 
 
 def test_signature_page_and_fixed_box_use_prepared_fields(client, test_pki):

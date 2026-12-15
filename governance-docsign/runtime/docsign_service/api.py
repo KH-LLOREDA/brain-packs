@@ -20,7 +20,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from . import __version__, convert, pages, pdfgen, storage
+from . import __version__, callbacks, convert, pages, pdfgen, storage
 from . import nif as nif_utils
 from .security import hash_token, new_link_token, require_surface, user_email, verify_token
 from .settings import get_settings
@@ -155,6 +155,15 @@ class CreateSignatureRequest(BaseModel):
             "Dónde aparece la firma visible de quien no tenga box: signer = cada firmante marca la zona "
             "en AutoFirma al firmar; signature_page = Brain añade al final una hoja de firmas con un "
             "recuadro por firmante"
+        ),
+    )
+    callback_url: str | None = Field(
+        default=None,
+        max_length=500,
+        pattern=r"^https?://",
+        description=(
+            "Uso interno de Brain: URL a la que el servicio avisa (POST) cuando la solicitud se "
+            "completa, se rechaza o se cancela. No la indiques al pedir una firma desde el chat."
         ),
     )
 
@@ -356,8 +365,8 @@ def create_signature_request(
     with storage.connect() as conn:
         conn.execute(
             """INSERT INTO requests (id, title, owner, message, status, filename, source_sha256, revision,
-                 ordered, warnings, created_at, updated_at)
-               VALUES (?, ?, ?, ?, 'pending', ?, ?, 0, ?, '[]', ?, ?)""",
+                 ordered, warnings, created_at, updated_at, callback_url)
+               VALUES (?, ?, ?, ?, 'pending', ?, ?, 0, ?, '[]', ?, ?, ?)""",
             (
                 request_id,
                 body.title,
@@ -368,6 +377,7 @@ def create_signature_request(
                 int(body.ordered),
                 created,
                 created,
+                body.callback_url,
             ),
         )
         for position, (spec, signer_email) in enumerate(zip(body.signers, emails), start=1):
@@ -485,7 +495,9 @@ def cancel_signature_request(request_id: str, email: str = Depends(api_user)) ->
             raise HTTPException(status_code=409, detail="La solicitud ya no está pendiente")
         storage.touch(conn, request_id, status="cancelled")
         conn.execute("DELETE FROM links WHERE request_id = ?", (request_id,))
-        return _summary(storage.get_request(conn, request_id))
+        found = storage.get_request(conn, request_id)
+    callbacks.notify(found)
+    return _summary(found)
 
 
 @app.post("/v1/verify", operation_id="verify_pdf_signatures", tags=["Firma"])
@@ -703,6 +715,7 @@ def sign_submit(token: str, body: SignedSubmission, request: Request) -> JSONRes
             found = storage.get_request(conn, request_id)
 
         if storage.next_position(found) is not None:
+            callbacks.notify(found)
             return JSONResponse(
                 {"message": "Firma verificada y registrada. Ya puedes cerrar esta página.", "status": "pending"},
                 headers=NO_STORE,
@@ -723,6 +736,8 @@ def sign_submit(token: str, body: SignedSubmission, request: Request) -> JSONRes
                 warnings=json.dumps(found["warnings"] + warnings, ensure_ascii=False),
             )
             conn.execute("DELETE FROM links WHERE request_id = ?", (request_id,))
+            found = storage.get_request(conn, request_id)
+    callbacks.notify(found)
     return JSONResponse(
         {
             "message": "Firma verificada. Era la última: el documento está completo y sellado.",
@@ -747,6 +762,8 @@ def sign_reject(token: str, body: Rejection) -> JSONResponse:
         )
         storage.touch(conn, request_id, status="rejected")
         conn.execute("DELETE FROM links WHERE request_id = ?", (request_id,))
+        found = storage.get_request(conn, request_id)
+    callbacks.notify(found)
     return JSONResponse({"message": "Rechazo registrado. Se ha detenido el circuito."}, headers=NO_STORE)
 
 

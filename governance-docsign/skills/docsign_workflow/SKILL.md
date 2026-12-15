@@ -39,6 +39,7 @@ metadata:
 
 ## Reglas
 
+- Si el documento está en la Biblioteca de Brain (o debe quedar allí firmado), usa `library_request_signature(document_id, signers)` en vez de `docsign_create_signature_request`: el PDF firmado vuelve solo a la Biblioteca como versión vigente y los firmantes lo ven en Actividad.
 - Da los enlaces como enlaces markdown clicables y di que se abren en una pestaña nueva del navegador con AutoFirma instalado. El visor del artefacto no puede abrir AutoFirma.
 - Cada `sign_url` es personal: entrégalo solo a su firmante (por ejemplo, con las tools de correo si el usuario lo pide). Caduca en 7 días; si caduca, genera otro.
 - Si `warnings` dice que un firmante aún no ha vinculado su certificado, avísale de que debe pedir a Brain «vincula mi DNIe» antes de firmar, o recrea la solicitud con su `nif` si es externo.
