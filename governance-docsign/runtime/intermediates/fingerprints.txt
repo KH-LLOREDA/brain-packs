@@ -1,0 +1,5 @@
+# SHA-256 del DER de cada certificado. El servicio no arranca si un .pem no figura aquí.
+ebae99303045630764dc5cf9d5af9dc009354d8729c407b6bf9a136208046f6c  ac_dnie_004.pem
+9118de289a422af4492ed2db81144191ece391e00204f6e8e8e3e2ea66035481  ac_dnie_005.pem
+35c039ada3b6a64fae31df33003548847a9e3dc1b57985e8039d5e43096fdea0  ac_dnie_006.pem
+601293ca20b09a03295d196256c6953ff9eba811db8e3ce140413c1bffe9a869  ac_fnmt_usuarios.pem
