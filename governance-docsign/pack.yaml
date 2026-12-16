@@ -1,6 +1,6 @@
 id: governance-docsign
 name: "Governance: Firma electrónica (DNIe / FNMT)"
-version: 0.1.0
+version: 0.1.1
 description: >-
   Circuitos de firma electrónica de documentos con DNIe y certificados de la
   FNMT mediante AutoFirma. El usuario pulsa «Firmar», AutoFirma firma en su
@@ -15,4 +15,4 @@ description: >-
   que se convierten a PDF antes de fijar la versión. Requiere Brain con
   ficheros x-brain-file en tools OpenAPI.
 requires: []
-requires_brain: ">=3.3.7"
+requires_brain: ">=3.3.9"

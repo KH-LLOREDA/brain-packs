@@ -52,7 +52,7 @@ siguen en el core de Brain, el pack aporta el agente/capacidad/conocimiento):
 - `governance-docsign` — circuitos de firma electrónica PAdES con DNIe/FNMT vía AutoFirma.
   Capability `document_signature` + visor embebible (`handler=docsign`). Runtime `brain-docsign`
   (valida cadena, revocación, NIF vinculado al usuario y cambios del documento; cierra con
-  sello de tiempo y LTV). Requiere Brain ≥ 3.3.7 (ficheros `x-brain-file` en tools OpenAPI).
+  sello de tiempo y LTV). Requiere Brain ≥ 3.3.9 (ficheros `x-brain-file` en tools OpenAPI).
 
 > Los agentes de investigación web y RAG **no** son packs: en v3 se resuelven como
 > agentes dinámicos (`spawn_agent` + `load_capability("web_research"|"knowledge_base")`).

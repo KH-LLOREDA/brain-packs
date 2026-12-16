@@ -1,7 +1,7 @@
 slug: docsign
 # El código y el Dockerfile versionado están en runtime/. El tag acompaña a la
 # versión del pack; no usar latest para que los entornos sean reproducibles.
-image: registry.khlloreda.es/brain-docsign:0.1.0
+image: registry.khlloreda.es/brain-docsign:0.1.1
 ports: [3003]
 env:
   - DOCSIGN_API_SECRET
