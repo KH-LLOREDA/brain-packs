@@ -1,0 +1,20 @@
+id: cadcraft
+display_name: CADCraft 2D
+service: cadcraft
+match:
+  mime:
+    - image/dxf
+    - image/x-dxf
+    - image/vnd.dxf
+    - application/dxf
+    - application/x-dxf
+    - application/autocad_dxf
+    - application/vnd.autocad.dxf
+surfaces:
+  preview:
+    embed: "{service_url}/bridge"
+  editor:
+    embed: "{service_url}/bridge"
+actions: []
+capabilities: [cadcraft_2d]
+auth: embed_token

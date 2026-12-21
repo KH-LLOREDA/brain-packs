@@ -53,6 +53,11 @@ siguen en el core de Brain, el pack aporta el agente/capacidad/conocimiento):
   Capability `document_signature` + visor embebible (`handler=docsign`). Runtime `brain-docsign`
   (valida cadena, revocación, NIF vinculado al usuario y cambios del documento; cierra con
   sello de tiempo y LTV). Requiere Brain ≥ 3.3.9 (ficheros `x-brain-file` en tools OpenAPI).
+- `engineering-cadcraft` — dibujo CAD 2D editable en DXF con CADCraft real.
+  Capability `cadcraft_2d`, tools OpenAPI `cadcraft_*_drawing` y editor Web
+  embebible (`handler=cadcraft`). Crear/editar → inspeccionar → renderizar PNG.
+  Runtime MCP headless aislado por operación. Solo DXF; DWG fuera del MVP.
+  Requiere Brain ≥ 3.3.9 (ficheros `x-brain-file` en tools OpenAPI).
 
 > Los agentes de investigación web y RAG **no** son packs: en v3 se resuelven como
 > agentes dinámicos (`spawn_agent` + `load_capability("web_research"|"knowledge_base")`).

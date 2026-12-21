@@ -1,0 +1,25 @@
+slug: cadcraft
+# El Dockerfile compila cadcraft-cli y CADCraft Web desde el commit fijado en
+# runtime/Dockerfile. El tag acompaña a la versión del pack.
+image: registry.khlloreda.es/cadcraft:0.1.0
+ports: [8080]
+env:
+  - CADCRAFT_API_SECRET
+generate_secrets: [CADCRAFT_API_SECRET]
+healthcheck:
+  path: /health
+  port: 8080
+scope: shared
+# El runtime es stateless: cada operación usa un TemporaryDirectory y los
+# documentos pertenecen a Brain. No necesita volumen persistente.
+restart: unless-stopped
+provides:
+  connection:
+    kind: openapi
+    slug: cadcraft
+    name: CADCraft 2D DXF
+    spec_path: /openapi.json
+    auth_type: embed_user
+    auth_token_env: CADCRAFT_API_SECRET
+    # 150 s de deadline total en el runtime + margen HTTP/red.
+    timeout: 180

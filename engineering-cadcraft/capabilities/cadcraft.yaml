@@ -1,0 +1,22 @@
+- id: cadcraft_2d
+  description: >-
+    Dibujo CAD 2D editable en DXF con CADCraft real. Crear o editar geometría
+    mediante comandos JSON, inspeccionar el resultado y renderizar una vista
+    PNG. El artefacto DXF se abre también en el editor embebido. Solo DXF;
+    no usar para DWG, modelado 3D paramétrico ni ejecución de AutoLISP.
+  category: engineering
+  auto_load: false
+  skills: [cadcraft_dxf_workflow]
+  tools:
+    - cadcraft_create_drawing
+    - cadcraft_edit_drawing
+    - cadcraft_inspect_drawing
+    - cadcraft_render_drawing
+  examples: >-
+    Crear: cadcraft_create_drawing(name="placa.dxf", metric=true,
+    commands=[{"command":"line","params":{"points":[[0,0],[100,0]]}}])
+    → comprobar inspection y entregar artifact.
+    Editar: cadcraft_edit_drawing(document=<artifact_id>,
+    artifact_id=<artifact_id>, commands=[...]) conserva external_id.
+    Después cadcraft_inspect_drawing(document=<artifact_id>) y, si hace falta
+    una vista, cadcraft_render_drawing(document=<artifact_id>, width=1600).

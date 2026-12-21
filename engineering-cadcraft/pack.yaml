@@ -1,0 +1,10 @@
+id: engineering-cadcraft
+name: "Engineering: CADCraft 2D (DXF)"
+version: 0.1.0
+description: >-
+  Creación, edición, inspección y renderizado de dibujos DXF con CADCraft.
+  Brain opera mediante el MCP headless real de CADCraft y el usuario puede
+  previsualizar y editar el mismo DXF en CADCraft Web, embebido de forma segura.
+  El MVP admite exclusivamente DXF; DWG y AutoLISP quedan fuera de alcance.
+requires: []
+requires_brain: ">=3.3.9"
