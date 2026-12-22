@@ -29,6 +29,9 @@ BRIDGE_HTML = r"""<!doctype html>
     const status = document.getElementById("status");
     let pendingOpen = null;
     let innerReady = false;
+    const startupTimer = window.setTimeout(() => {
+      fail("CADCraft no pudo iniciarse. Este editor necesita un navegador con WebGPU o WebGL2 y aceleración gráfica habilitada.");
+    }, 30000);
 
     function referrerOrigin() {
       if (!document.referrer) return null;
@@ -45,6 +48,12 @@ BRIDGE_HTML = r"""<!doctype html>
     if (!brainOrigin || window.parent === window) {
       status.textContent = "Este editor debe abrirse desde Brain con un origen HTTP(S) explícito.";
       return;
+    }
+
+    function fail(error) {
+      window.clearTimeout(startupTimer);
+      status.textContent = error;
+      postToBrain({ type: "failed", error });
     }
 
     function postToBrain(message) {
@@ -81,6 +90,7 @@ BRIDGE_HTML = r"""<!doctype html>
       if (event.source === frame.contentWindow) {
         if (event.origin !== window.location.origin) return;
         if (data.type === "cadcraft:ready") {
+          window.clearTimeout(startupTimer);
           innerReady = true;
           status.textContent = "";
           postToBrain({ type: "ready", version: data.version, appVersion: data.appVersion });
@@ -111,7 +121,7 @@ BRIDGE_HTML = r"""<!doctype html>
     });
 
     frame.addEventListener("error", () => {
-      postToBrain({ type: "failed", error: "No se pudo cargar CADCraft Web." });
+      fail("No se pudo cargar CADCraft Web.");
     });
   })();
   </script>
