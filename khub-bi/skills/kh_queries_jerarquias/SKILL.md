@@ -50,9 +50,10 @@ Tabla `dim_material`. Niveles: marca → submarca → variedad → material.
   - `des_submarca`: Submarca Texto. Nombre de la submarca. Origen: SAP T179T.VTEXT del código id_submarca (BW YCOPAPH2).
   - `des_variedad`: Variedad Texto. Nombre de la variedad. Origen: SAP T179T.VTEXT del código id_variedad (BW YCOPAPH3).
   - `des_submarca_reporting`: Presubmarca Texto. ESSENTIALS o el texto de la variedad. Origen: ZPR_SUBMARCA y SAP T179T.
-- En los hechos de CO-PA la jerarquía es la de la línea (`ref_jerarquia_1` marca, `ref_jerarquia_2` submarca,
-  `ref_jerarquia_3` variedad), que puede no coincidir con la actual del maestro. Sus textos están en las vistas de cubo
-  (`des_jerarquia_1..3`) y en las metric views (`jerarquia_1_texto`…).
+- En los hechos de CO-PA la jerarquía es la de la línea (`ref_marca`, `ref_submarca`, `ref_variedad`), que puede no
+  coincidir con la actual del maestro. Sus textos están en las vistas de cubo (`des_marca`, `des_submarca`,
+  `des_variedad`) y en las metric views (`marca_texto`, `submarca_texto`, `variedad_texto`). No existen
+  `ref_jerarquia_1`, `des_jerarquia_1` ni `jerarquia_1_texto`.
 - Agrupaciones del material: `typ_material` / `des_tipo_material`, `gru_articulos` / `des_grupo_articulos`,
   `gru_articulos_externo` (familia comercial). Grupos de materiales 1 a 5 en `dim_material_area_ventas`; grupos de
   logística 1 a 3 en `dim_material_logistica`.
@@ -63,8 +64,8 @@ Organización de ventas → canal de distribución → sector. Por debajo, en `d
 (`id_oficina_ventas` / `des_oficina_ventas`) y grupo de vendedores (`id_grupo_vendedores` / `des_grupo_vendedores`).
 El grupo de vendedores mezcla vendedores nacionales y países de exportación: el texto es el vendedor en nacional y el
 país en exportación. Para quedarse solo con los países, filtra el segmento a exportación. Las unidades estimadas y la
-venta neta estimada no usan ese segmento; su clasificación es `Segmento OV` (ver `kh_queries_reglas`).
-Las unidades estimadas y la venta neta estimada solo suman materiales cuyo código, sin los ceros de la izquierda, empieza por 5. Si el código no empieza por 5, no se suma ni unidades ni venta neta: da igual que empiece por 3, por 9 o por otro dígito. El detalle está en `kh_queries_reglas`.
+venta neta estimada no usan ese segmento: su segmento es la columna `segmento estimado` (ver `kh_queries_reglas`).
+Las unidades estimadas y la venta neta estimada solo suman materiales cuyo código, sin los ceros de la izquierda, empieza por 5. Los que empiezan por 3 (como el expositor 305656), por 9 o por cualquier otro dígito quedan fuera: no suman ni unidades ni venta neta. El detalle está en la regla 15 de `kh_queries_reglas`.
 
 ### Tiempo
 Tabla `dim_tiempo` (clave `dte_fecha`):

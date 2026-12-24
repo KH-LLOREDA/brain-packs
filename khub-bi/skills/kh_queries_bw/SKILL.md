@@ -14,7 +14,7 @@ metadata:
 
 Cada query de BW con su metric view, sus filtros y la medida de Databricks de cada fila o columna. Las queries de listado (sin medidas que replicar) se consultan en su vista de cubo (`03_hechos_y_vistas.md`).
 
-Las unidades estimadas (`unidades_estimadas_restringidas`, `unidades_estimadas_restringidas_zmscopa` y `qty_unidades_estimadas`) y la venta neta estimada (`venta_neta_estimada`, `venta_neta_estimada_restringida`, `venta_neta_estimada_abierta`, `venta_neta_estimada_abierta_sin_pedido`, `amt_venta_neta_estimada` y `amt_venta_neta_estimada_abierta`) solo suman materiales cuyo código, sin los ceros de la izquierda, empieza por 5: `TRIM(LEADING '0' FROM material) LIKE '5%'`. Si el código no empieza por 5, no se suma ni unidades ni venta neta. Entran todos los códigos que empiezan por 3, por 9 o por cualquier otro dígito: no hay ningún código exceptuado. El detalle está en `kh_queries_reglas`.
+Las unidades estimadas (`unidades_estimadas_restringidas`, `unidades_estimadas_restringidas_zmscopa` y `qty_unidades_estimadas`) y la venta neta estimada (`venta_neta_estimada`, `venta_neta_estimada_restringida`, `venta_neta_estimada_abierta`, `venta_neta_estimada_abierta_sin_pedido`, `amt_venta_neta_estimada` y `amt_venta_neta_estimada_abierta`) solo suman materiales cuyo código, sin los ceros de la izquierda, empieza por 5: `TRIM(LEADING '0' FROM material) LIKE '5%'`. Los que empiezan por 3 (como el expositor 305656), por 9 o por cualquier otro dígito quedan fuera: no suman ni unidades ni venta neta. Aunque la medida o la columna Uds. Est. los traiga, hay que quitarlos. El detalle está en la regla 15 de `kh_queries_reglas`.
 
 ## mv_cuenta_resultados
 
@@ -64,11 +64,15 @@ Filas o columnas de BW → medida:
   - Promo Ventas I (Cargo Trade Horizont) → `promo_ventas_trade_horizont_restringida`
   - Promo Ventas (Base) → `promo_ventas_base_restringida`
 - Venta Neta → `venta_neta`
+- Venta Neta estimada → `venta_neta_estimada` (ZVNETAEST, sin restringir)
 - Tasas y Canones → `tasas_canones`
   - Punto verde (componente de la fórmula) → `punto_verde`
   - Etiqueta ecológica (componente de la fórmula) → `etiqueta_ecologica`
   - Scrap comercial (componente de la fórmula) → `scrap_comercial`
+- Impuestos → `impuestos`
 - Coste Venta (simplificado) → `coste_venta_simplificado`
+- Coste Venta CR-CPro → `coste_venta_cr`
+- Coste Venta CE-CPro → `coste_venta_ce`
 - Margen Bruto → `margen_bruto_simplificado`
 - Transporte Total → `transporte_total`
   - Transporte → `transporte`
@@ -84,8 +88,18 @@ Filas o columnas de BW → medida:
 - Marketing → `marketing`
 - TI Acciones Ciales → `ti_acciones_comerciales`
 - Margen Comercial → `margen_comercial_simplificado`
+- Margen Cial Bot → `margen_comercial_botella_simplificado`
+- % Dto. Fra s/ Tarifa → `pct_dto`
+- % Dto. Total s/ Tarifa (CC) → `pct_dto_total`
+- % Venta tarifa → `pct_venta_tarifa`
+- % Descuentos → `pct_descuentos`
+- % DDP Financiero → `pct_ddp_financiero`
+- % VTA Facturada → `pct_venta_facturada`
+- % Rappel + Cargos → `pct_rappel_cargos`
+- % Promoción Ventas → `pct_promocion_ventas`
+- % VENTA NETA → `pct_venta_neta`
 
-En la comprobación con BW se desglosa por `version`.
+En la comprobación con BW se desglosa por `version`. Stk. Seg. no está: en BW es una fórmula sobre el transporte y el stock de seguridad del material, y esas tablas no están en este modelo.
 
 ### MKT_CUENTA_RESULT_C_P_OPT: Marketing Cuenta de Resultados Real y Obj
 

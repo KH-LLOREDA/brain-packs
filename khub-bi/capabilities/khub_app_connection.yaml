@@ -1,0 +1,24 @@
+- id: khub_app_connection
+  description: >-
+    Conecta a KHub una aplicación, panel o script que crea Khai. Crea la clave
+    (API key) limitada a las queries publicadas que usa la aplicación y la
+    guarda en la configuración del servidor de la aplicación. También cambia
+    sus queries, genera otra clave o la anula. Cargar siempre que una
+    aplicación tenga que leer datos de KHub por su cuenta.
+  category: data
+  auto_load: false
+  skills: [khub_app_connection]
+  tools:
+    - khubbi_list_published_queries
+    - khubbi_get_published_query
+    - khubbi_execute_published_query
+    - khubbi_list_app_keys
+    - khubbi_create_app_key
+    - khubbi_update_app_key
+    - khubbi_rotate_app_key
+    - khubbi_revoke_app_key
+  examples: >-
+    «Hazme una aplicación con las ventas por marca»: elige la query publicada,
+    pide confirmación, crea la clave con khubbi_create_app_key, guárdala en el
+    .env del servidor de la aplicación y comprueba que la aplicación recibe
+    datos.

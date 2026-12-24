@@ -79,3 +79,21 @@ Desde 0.3.14 el prompt y la skill no piden `_user_id`: `embed_user` ya propaga
 el correo de sesión en cada llamada, también en las tools de lectura y en las
 llamadas del especialista. Esto evita reintentos y mensajes sobre un parámetro
 que la capa de herramientas no admite.
+
+## Conectar aplicaciones
+
+Desde 0.3.16 Khai crea la clave de KHub de las aplicaciones que construye
+(capability `khub_app_connection`). El pack la añade a `developer_agent`, y el
+agente principal puede cargarla cuando la necesite.
+
+- `khubbi_create_app_key` crea una clave que solo lee las queries indicadas, con
+  los permisos de quien la pide. Exige rol editor o admin en KHub.
+- `khubbi_list_app_keys`, `khubbi_update_app_key`, `khubbi_rotate_app_key` y
+  `khubbi_revoke_app_key` actúan solo sobre las claves de esa persona.
+- La clave se guarda en el `.env` del servidor de la aplicación. El resultado de
+  la tool que la crea queda en el historial de Brain.
+- Un administrador ve y anula todas las claves en KHub, en «Tokens de aplicación».
+
+Orden de activación: despliega primero KHub con estas operaciones, actualiza
+después el pack y vuelve a sincronizar la conexión `khubbi` para generar las
+cinco tools nuevas.

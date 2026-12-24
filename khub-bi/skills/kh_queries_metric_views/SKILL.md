@@ -14,6 +14,8 @@ metadata:
 
 Una metric view por grupo de queries de BW que comparten medidas. Las medidas están definidas una sola vez, con la fórmula de BW, y validadas contra BW. Consultar con `MEASURE(medida)` y `GROUP BY`.
 
+Una dimensión `<código>_texto` es el texto de ese código, no otro campo. En la query publicada van juntos: la clave en `name` y el texto en `text_column`.
+
 ## mv_cuenta_resultados (Cuenta de resultados)
 
 Grupo «Cuenta de resultados» de la pestaña Agrupaciones (validacion kh/queries_bw_ultimo_ano.xlsx): la cuenta de resultados de marketing (P&L) por versión, desde la venta tarifa hasta el margen comercial.
@@ -50,12 +52,12 @@ Dimensiones:
 - `grupo_articulos_texto`: Grupo de artículos Texto. Origen: sap_proxy_dim_material.des_grupo_articulos, solo si el código del maestro coincide con el de la fila.
 - `segmento`: Segmento. BW ZSEGMEN.
 - `segmento_texto`: Segmento Texto. Origen: columna des_segmento de la fuente.
-- `jerarquia_1`: Marca. Marca (BW YCOPAPH1).
-- `jerarquia_1_texto`: Marca Texto. Origen: columna des_jerarquia_1 de la fuente.
-- `jerarquia_2`: Submarca. Submarca (BW YCOPAPH2).
-- `jerarquia_2_texto`: Submarca Texto. Origen: columna des_jerarquia_2 de la fuente.
-- `jerarquia_3`: Jerarquía de producto nivel 3. BW YCOPAPH3.
-- `jerarquia_3_texto`: Jerarquía de producto nivel 3 Texto. Origen: columna des_jerarquia_3 de la fuente.
+- `marca`: Marca. Marca de la línea de CO-PA (BW YCOPAPH1). En el cubo es `ref_marca`.
+- `marca_texto`: Marca Texto. Origen: columna des_marca de la fuente. DOMESTOS, CIF y KH-7 salen aquí.
+- `submarca`: Submarca. Submarca (BW YCOPAPH2). En el cubo es `ref_submarca`.
+- `submarca_texto`: Submarca Texto. Origen: columna des_submarca de la fuente.
+- `variedad`: Variedad. BW YCOPAPH3. En el cubo es `ref_variedad`.
+- `variedad_texto`: Variedad Texto. Origen: columna des_variedad de la fuente.
 - `tipo_cargo`: Tipo de cargo. BW ZTPCARGO.
 - `restringido`: Material restringido. X = material del 300000 al 599999 o sin material, sin las cajas 304646 y 305057.
 - `restringido_portes`: Material restringido con portes. Como restringido, más FLETE (900070) y FOB+Insurance (900068).
@@ -69,9 +71,9 @@ Medidas (con `MEASURE()`):
 - `unidades_sin_cargo`: Unidades sin cargo. BW ZRKF_ZBOKCOPA_042 (unidades totales con ZVRGAR B).
 - `unidades_bonificadas`: Unidades bonificadas. BW YCOVVQ02.
 - `botellas`: Botellas. BW BOTELLAS_OPT (unidades × botellas por unidad del material).
-- `unidades_estimadas_restringidas`: Unidades estimadas restringidas. BW ZRKF_UNIDAD_ESTIMADAS (Uds. Est.): YSDUDEST con material restringido y sin 18 expositores, cajas y bandejas (lista de BW a 01-oct-2026). Al sumar, solo entran los materiales cuyo código, sin los ceros de la izquierda, empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si el código no empieza por 5, no se suman ni las unidades ni la venta neta: entran los que empiezan por 3, por 9 o por cualquier otro dígito.
+- `unidades_estimadas_restringidas`: Unidades estimadas restringidas. BW ZRKF_UNIDAD_ESTIMADAS (Uds. Est.): YSDUDEST con material restringido y sin 18 expositores, cajas y bandejas (lista de BW a 01-oct-2026). Al sumar, solo entran los materiales cuyo código, sin los ceros de la izquierda, empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Los que empiezan por 3 (como el expositor 305656), por 9 o por cualquier otro dígito quedan fuera: no suman ni unidades ni venta neta. La medida todavía los trae: filtra el material.
 - `unidades_estimadas_restringidas_zmscopa`: Unidades estimadas restringidas ZMSCOPA. BW ZRKF_ZMSOCOPA_003 (Uds. Est. de ZMSCOPA): como la anterior pero solo sin 6 expositores. Mismo filtro de material: solo códigos que empiezan por 5. Si no empieza por 5, no se suman ni las unidades ni la venta neta.
-- `venta_neta_estimada_restringida`: Venta neta estimada restringida. BW ZRKF_ZBOKCOPA_010. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si no empieza por 5, no se suma ni la venta neta ni las unidades, empiece por 3, por 9 o por otro dígito.
+- `venta_neta_estimada_restringida`: Venta neta estimada restringida. BW ZRKF_ZBOKCOPA_010. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si empieza por 3, por 9 o por cualquier otro dígito, queda fuera: no suma ni venta neta ni unidades.
 - `venta_neta_estimada_abierta`: Venta neta estimada meses abiertos. BW ZVNETESTA (venta neta estimada de los meses abiertos). Mismo filtro de material: solo códigos que empiezan por 5. Si no empieza por 5, no se suma ni la venta neta ni las unidades.
 - `venta_neta_estimada_abierta_sin_pedido`: Venta neta estimada sin pedido. BW «Venta Neta Estimada» de las queries PBI: ZVNETESTA con 0DOC_NUMBER = #. Mismo filtro de material: solo códigos que empiezan por 5. Si no empieza por 5, no se suma ni la venta neta ni las unidades.
 - `venta_tarifa`: Venta tarifa. BW YCOVVC00.
@@ -260,12 +262,12 @@ Dimensiones:
 - `tipo_material_texto`: Tipo de material Texto. Origen: sap_proxy_dim_material.des_tipo_material.
 - `segmento`: Segmento. BW ZSEGMEN.
 - `segmento_texto`: Segmento Texto. Origen: columna des_segmento de la fuente.
-- `jerarquia_1`: Marca. Marca (BW YCOPAPH1).
-- `jerarquia_1_texto`: Marca Texto. Origen: columna des_jerarquia_1 de la fuente.
-- `jerarquia_2`: Submarca. Submarca (BW YCOPAPH2).
-- `jerarquia_2_texto`: Submarca Texto. Origen: columna des_jerarquia_2 de la fuente.
-- `jerarquia_3`: Jerarquía de producto nivel 3. BW YCOPAPH3.
-- `jerarquia_3_texto`: Jerarquía de producto nivel 3 Texto. Origen: columna des_jerarquia_3 de la fuente.
+- `marca`: Marca. Marca de la línea de CO-PA (BW YCOPAPH1). En el cubo es `ref_marca`.
+- `marca_texto`: Marca Texto. Origen: columna des_marca de la fuente. DOMESTOS, CIF y KH-7 salen aquí.
+- `submarca`: Submarca. Submarca (BW YCOPAPH2). En el cubo es `ref_submarca`.
+- `submarca_texto`: Submarca Texto. Origen: columna des_submarca de la fuente.
+- `variedad`: Variedad. BW YCOPAPH3. En el cubo es `ref_variedad`.
+- `variedad_texto`: Variedad Texto. Origen: columna des_variedad de la fuente.
 - `clase_pedido`: Clase de pedido. BW 0DOC_TYPE (solo filas de ventas estimadas).
 - `clase_pedido_texto`: Clase de pedido Texto. Origen: columna des_clase_pedido de la fuente.
 - `restringido`: Material restringido. X = material del 300000 al 599999 o sin material, sin las cajas 304646 y 305057.
@@ -364,12 +366,12 @@ Dimensiones:
 - `grupo_articulos_texto`: Grupo de artículos Texto. Origen: sap_proxy_dim_material.des_grupo_articulos, solo si el código del maestro coincide con el de la fila.
 - `segmento`: Segmento. BW ZSEGMEN.
 - `segmento_texto`: Segmento Texto. Origen: columna des_segmento de la fuente.
-- `jerarquia_1`: Marca. Marca (BW YCOPAPH1).
-- `jerarquia_1_texto`: Marca Texto. Origen: columna des_jerarquia_1 de la fuente.
-- `jerarquia_2`: Submarca. Submarca (BW YCOPAPH2).
-- `jerarquia_2_texto`: Submarca Texto. Origen: columna des_jerarquia_2 de la fuente.
-- `jerarquia_3`: Jerarquía de producto nivel 3. BW YCOPAPH3.
-- `jerarquia_3_texto`: Jerarquía de producto nivel 3 Texto. Origen: columna des_jerarquia_3 de la fuente.
+- `marca`: Marca. Marca de la línea de CO-PA (BW YCOPAPH1). En el cubo es `ref_marca`.
+- `marca_texto`: Marca Texto. Origen: columna des_marca de la fuente. DOMESTOS, CIF y KH-7 salen aquí.
+- `submarca`: Submarca. Submarca (BW YCOPAPH2). En el cubo es `ref_submarca`.
+- `submarca_texto`: Submarca Texto. Origen: columna des_submarca de la fuente.
+- `variedad`: Variedad. BW YCOPAPH3. En el cubo es `ref_variedad`.
+- `variedad_texto`: Variedad Texto. Origen: columna des_variedad de la fuente.
 - `pedido`: Pedido. BW 0DOC_NUMBER (solo filas de ventas estimadas).
 - `clase_pedido`: Clase de pedido. BW 0DOC_TYPE (solo filas de ventas estimadas).
 - `clase_pedido_texto`: Clase de pedido Texto. Origen: columna des_clase_pedido de la fuente.
@@ -384,9 +386,9 @@ Medidas (con `MEASURE()`):
 - `unidades_reales`: Unidades reales. BW SEL_UNID_REAL (unidades totales, versión real).
 - `unidades_prevision`: Unidades previsión. Unidades totales, versión previsión (Unidades Prev de PBI_SEG_CLI_VNE_Q002).
 - `unidades_objetivo`: Unidades objetivo. BW SEL_UN_OBJ (unidades totales, versión objetivo).
-- `unidades_estimadas_restringidas`: Unidades estimadas restringidas. BW ZRKF_UNIDAD_ESTIMADAS (Uds. Est.): YSDUDEST con material restringido y sin 18 expositores, cajas y bandejas (lista de BW a 01-oct-2026). Al sumar, solo entran los materiales cuyo código, sin los ceros de la izquierda, empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si el código no empieza por 5, no se suman ni las unidades ni la venta neta: entran los que empiezan por 3, por 9 o por cualquier otro dígito.
-- `venta_neta_estimada`: Venta neta estimada. BW ZVNETAEST. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si no empieza por 5, no se suma ni la venta neta ni las unidades, empiece por 3, por 9 o por otro dígito.
-- `venta_neta_estimada_restringida`: Venta neta estimada restringida. BW ZRKF_ZBOKCOPA_010. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si no empieza por 5, no se suma ni la venta neta ni las unidades, empiece por 3, por 9 o por otro dígito.
+- `unidades_estimadas_restringidas`: Unidades estimadas restringidas. BW ZRKF_UNIDAD_ESTIMADAS (Uds. Est.): YSDUDEST con material restringido y sin 18 expositores, cajas y bandejas (lista de BW a 01-oct-2026). Al sumar, solo entran los materiales cuyo código, sin los ceros de la izquierda, empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Los que empiezan por 3 (como el expositor 305656), por 9 o por cualquier otro dígito quedan fuera: no suman ni unidades ni venta neta. La medida todavía los trae: filtra el material.
+- `venta_neta_estimada`: Venta neta estimada. BW ZVNETAEST. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si empieza por 3, por 9 o por cualquier otro dígito, queda fuera: no suma ni venta neta ni unidades.
+- `venta_neta_estimada_restringida`: Venta neta estimada restringida. BW ZRKF_ZBOKCOPA_010. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si empieza por 3, por 9 o por cualquier otro dígito, queda fuera: no suma ni venta neta ni unidades.
 - `venta_neta_estimada_abierta`: Venta neta estimada meses abiertos. BW ZVNETESTA (venta neta estimada de los meses abiertos). Mismo filtro de material: solo códigos que empiezan por 5. Si no empieza por 5, no se suma ni la venta neta ni las unidades.
 - `venta_neta_estimada_abierta_sin_pedido`: Venta neta estimada sin pedido. BW «Venta Neta Estimada» de las queries PBI: ZVNETESTA con 0DOC_NUMBER = #. Mismo filtro de material: solo códigos que empiezan por 5. Si no empieza por 5, no se suma ni la venta neta ni las unidades.
 - `venta_facturada`: Venta facturada. BW RCVTACOPA_OPT (ZVENTFACT).
@@ -444,12 +446,12 @@ Dimensiones:
 - `tipo_material_texto`: Tipo de material Texto. Origen: sap_proxy_dim_material.des_tipo_material.
 - `segmento`: Segmento. BW ZSEGMEN.
 - `segmento_texto`: Segmento Texto. Origen: columna des_segmento de la fuente.
-- `jerarquia_1`: Marca. Marca (BW YCOPAPH1).
-- `jerarquia_1_texto`: Marca Texto. Origen: columna des_jerarquia_1 de la fuente.
-- `jerarquia_2`: Submarca. Submarca (BW YCOPAPH2).
-- `jerarquia_2_texto`: Submarca Texto. Origen: columna des_jerarquia_2 de la fuente.
-- `jerarquia_3`: Jerarquía de producto nivel 3. BW YCOPAPH3.
-- `jerarquia_3_texto`: Jerarquía de producto nivel 3 Texto. Origen: columna des_jerarquia_3 de la fuente.
+- `marca`: Marca. Marca de la línea de CO-PA (BW YCOPAPH1). En el cubo es `ref_marca`.
+- `marca_texto`: Marca Texto. Origen: columna des_marca de la fuente. DOMESTOS, CIF y KH-7 salen aquí.
+- `submarca`: Submarca. Submarca (BW YCOPAPH2). En el cubo es `ref_submarca`.
+- `submarca_texto`: Submarca Texto. Origen: columna des_submarca de la fuente.
+- `variedad`: Variedad. BW YCOPAPH3. En el cubo es `ref_variedad`.
+- `variedad_texto`: Variedad Texto. Origen: columna des_variedad de la fuente.
 
 Medidas (con `MEASURE()`):
 - `unidades_totales`: Unidades totales. Unidades totales (facturadas + sin cargo). Tipos de registro F y B. BW YCOVVQ00 (ZRKF_UNIDAD_TOTALES, RCUNFAC_1); en las queries de cuenta de resultados, solo MKT_CUENTA_RESULT_C_P_OPT y MKT_CUENTA_RES_DPCT_UN la enseñan como fila «Unidades totales»; las demás enseñan unidades_facturadas.
@@ -457,7 +459,7 @@ Medidas (con `MEASURE()`):
 - `unidades_objetivo`: Unidades objetivo. BW SEL_UN_OBJ (unidades totales, versión objetivo).
 - `cantidad_estimada`: Cantidad estimada. BW RCUNEST_1 = YSDUDPED + 0CML_OR_QTY (0CML_OR_QTY no llega a ZBOKCOPA: 0).
 - `importe_pedido`: Importe de pedido. BW YSDIMPPED (FACT EST de VT_SEGUIMIENTO).
-- `venta_neta_estimada`: Venta neta estimada. BW ZVNETAEST. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si no empieza por 5, no se suma ni la venta neta ni las unidades, empiece por 3, por 9 o por otro dígito.
+- `venta_neta_estimada`: Venta neta estimada. BW ZVNETAEST. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM material) LIKE '5%'`). Si empieza por 3, por 9 o por cualquier otro dígito, queda fuera: no suma ni venta neta ni unidades.
 - `venta_facturada`: Venta facturada. BW RCVTACOPA_OPT (ZVENTFACT).
 - `venta_real`: Venta real. BW SEL_VENTA_REAL (venta facturada, real; «Importe Facturado» de las PBI_SEG).
 - `venta_objetivo`: Venta objetivo. BW SEL_VNTOBJ_OPT (venta facturada restringida, objetivo).
@@ -676,7 +678,7 @@ Dimensiones:
 - `grupo_articulos`: Grupo de artículos. BW 0MATL_GROUP.
 - `grupo_articulos_texto`: Grupo de artículos Texto. Origen: sap_proxy_dim_material.des_grupo_articulos, solo si el código del maestro coincide con el de la fila.
 - `marca`: Marca. BW 0MATERIAL__YCOPAPH1.
-- `marca_texto`: Marca Texto. Origen: columna des_jerarquia_1 de la fuente.
+- `marca_texto`: Marca Texto. Origen: columna des_marca de la fuente.
 - `motivo_rechazo`: Motivo de rechazo. BW 0REASON_REJ.
 - `motivo_rechazo_texto`: Motivo de rechazo Texto. Origen: columna des_motivo_rechazo de la fuente.
 - `version`: Versión. BW 0VERSION (solo líneas de ZBOKCOPA): 000 previsión, 001 objetivo, # real.

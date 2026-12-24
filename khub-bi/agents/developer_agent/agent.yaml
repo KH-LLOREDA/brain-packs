@@ -1,0 +1,6 @@
+# Patch del agente desarrollador de Brain: es quien escribe las aplicaciones.
+agent_id: developer_agent
+add_default_capabilities: [khub_app_connection]
+add_allowed_capabilities: []
+add_domain_tools: []
+add_skills: []

@@ -14,6 +14,8 @@ metadata:
 
 Cada `dim_` se une a los hechos por su clave (la descripción de la columna de código del hecho dice «Texto en dim_…» o «Cruza con dim_…»).
 
+Cada pareja «Código → texto» es un solo campo en la query publicada: la clave y esa columna van juntas (`text_column`). El resultado trae las dos columnas y quien lo consume elige si muestra la clave, el texto o los dos.
+
 ## dim_cargo
 
 Tabla `gold.sap_proxy_dim_cargo`. Cargos. Cargos comerciales de la sociedad ES10 con su tipo (fijo o porcentaje). Origen: tabla Z de SAP ZCADM002 (BW ZCARGO).

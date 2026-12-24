@@ -59,6 +59,7 @@ Esas guías explican el modelo. La ejecución sigue siendo
    Si dos encajan, explica la diferencia y pregunta.
 3. Para la consulta elegida, llama a `khubbi_get_published_query` y comprueba:
    - Las dimensiones válidas son `spec.dimensions` y las columnas de `allow_filters`.
+   - En `field_metadata`, un campo con `text_column` agrupa la clave y su texto. La columna de texto es parte de ese campo.
    - Las medidas válidas son las de `spec.measures` (por `alias` o `column`).
    - Solo puedes filtrar por columnas de `allow_filters` y con sus `operators`.
 4. Ejecuta con `khubbi_execute_published_query` usando los nombres exactos.
@@ -97,6 +98,17 @@ filters=[{"column": "marca", "operator": "in", "values": ["KH-7", "CIF"]}]
 - Un 403 significa que el usuario no tiene acceso: díselo; no busques otra vía.
 - Un 400 o 422 indica un filtro, operador o campo no publicado: corrige con
   los datos de la consulta y reintenta una vez.
+- Si el error es `UNRESOLVED_COLUMN`, esa columna no existe. Usa el nombre que
+  sugiere el mensaje y no pruebes más variantes del mismo campo ni cambies de
+  query por ello.
+- Unidades de un mes por segmento: una sola ejecución. En un mes abierto, la
+  medida es Uds. Est. y la dimensión es la columna `segmento estimado`. No la
+  calcules a partir de oficina de ventas, grupo de vendedores ni marca.
+- Uds. Est. y venta neta estimada: pide también el material y suma solo las
+  filas cuyo código, sin los ceros de la izquierda, empieza por 5. Los que
+  empiezan por 3 (como el expositor 305656), por 9 o por otro dígito quedan
+  fuera, aunque la query los traiga. Si la query no tiene material, dilo en
+  la respuesta: la cifra puede incluir materiales que no cuentan.
 - Si ninguna consulta cubre la pregunta, sigue «Dato sin query publicada».
 
 ## Dato sin query publicada
@@ -116,7 +128,9 @@ filters=[{"column": "marca", "operator": "in", "values": ["KH-7", "CIF"]}]
 
 ## Presentación
 
-- Números con separador de miles.
+- Una característica con `text_column` es un solo campo: `name` es la clave y `text_column` es su texto. Por defecto muéstralos juntos (`00015 — CIF`). Si el usuario pide solo la clave o solo el texto, enseña esa columna. Pedir una de las dos en `dimensions` devuelve las dos.
+- Formatea cada valor con el `format` de su campo en `field_metadata`: `decimals` decimales, separador de miles si `thousands` es true, `prefix` y `suffix`. Un `percent` llega como fracción: multiplícalo por 100 (0,4278 → 42,78 %). Los años (`year`) van sin separador y los códigos (`text`) tal cual, con sus ceros. Usa el estilo español: punto para miles y coma para decimales.
+- Respeta el orden de las filas: ya vienen en orden de calendario (año, mes, semana, fecha). No ordenes los meses por su nombre.
 - Para comparativas, calcula variación absoluta y porcentual.
 - Usa tablas para resultados con varias filas y destaca lo relevante.
 - No inventes cifras ni rellenes huecos con estimaciones.

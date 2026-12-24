@@ -130,7 +130,7 @@ Espera la confirmación.
    - `spec.filters` son filtros fijos (operadores `eq`, `neq`, `in`, `not_in`,
      `gt`, `gte`, `lt`, `lte`, `like`, `is_null`, `is_not_null`).
    - `allow_filters` lista lo que el usuario podrá filtrar después.
-   - Para un código y su texto, pon los dos en `dimensions`.
+   - Para un código y su texto, pon los dos en `dimensions`. KHub los publica como un solo campo: la clave queda en `name` y el texto en `text_column`. Al comprobar la query, cuenta esa pareja como un campo.
 8. Catálogo: `khubbi_list_catalog_categories` y `khubbi_assign_query_to_catalog`
    con `{display_name, description, category_id, tags, functional_owner}`.
 

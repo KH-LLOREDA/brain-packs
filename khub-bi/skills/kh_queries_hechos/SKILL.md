@@ -173,9 +173,9 @@ Columnas:
 - `ref_ean`: Código EAN. EAN del material. Origen: SAP MARA.EAN11 (BW 0EANUPC).
 - `ref_grupo_articulos`: Grupo de artículos Clave. Origen: SAP CE1KH01.MATKL (BW 0MATL_GROUP).
 - `ref_grupo_materiales_embalaje`: Grupo de materiales de embalaje. Del segmento de CO-PA. Origen: SAP CE4KH01.MAGRV (BW YCOMAGRV).
-- `ref_jerarquia_1`: Marca Clave. Nivel 1 de la jerarquía de producto de CO-PA. Origen: SAP CE1KH01.PAPH1 (BW YCOPAPH1).
-- `ref_jerarquia_2`: Submarca Clave. Nivel 2 de la jerarquía de producto de CO-PA. Origen: SAP CE1KH01.PAPH2 (BW YCOPAPH2).
-- `ref_jerarquia_3`: Variedad Clave. Nivel 3 de la jerarquía de producto de CO-PA. Origen: SAP CE1KH01.PAPH3 (BW YCOPAPH3).
+- `ref_marca`: Marca Clave. Nivel 1 de la jerarquía de producto de CO-PA. Texto en las vistas de cubo: `des_marca`. Origen: SAP CE1KH01.PAPH1 (BW YCOPAPH1). No existe `ref_jerarquia_1` ni `des_jerarquia_1`.
+- `ref_submarca`: Submarca Clave. Nivel 2 de la jerarquía de producto de CO-PA. Texto en las vistas de cubo: `des_submarca`. Origen: SAP CE1KH01.PAPH2 (BW YCOPAPH2).
+- `ref_variedad`: Variedad Clave. Nivel 3 de la jerarquía de producto de CO-PA. Texto en las vistas de cubo: `des_variedad`. Origen: SAP CE1KH01.PAPH3 (BW YCOPAPH3).
 - `ref_segmento`: Segmento Clave. Origen: SAP CE1KH01.WW002 (BW ZSEGMEN).
 - `id_cargo`: Cargo Clave. Texto y tipo en dim_cargo. Origen: SAP CE1KH01.WW003 (BW ZCARGO).
 - `ref_tipo_cargo`: Tipo de cargo. Origen: SAP CE1KH01.WW001 (BW ZTPCARGO).
@@ -342,9 +342,9 @@ Columnas:
 - `amt_facturado_sd`: Importe facturado. Solo filas de ventas estimadas. Origen: fct_pedidos_sd.amt_facturado (BW YSDIMPFAC).
 - `qty_rechazado_sd`: Unidades rechazadas. Solo filas de ventas estimadas. Origen: fct_pedidos_sd.qty_rechazado (BW YSDUDREP).
 - `amt_rechazado_sd`: Importe rechazado. Solo filas de ventas estimadas. Origen: fct_pedidos_sd.amt_rechazado (BW YSDIMPREP).
-- `qty_unidades_estimadas`: Unidades estimadas. Unidades de pedido; en las filas de botellas, botellas × unidades. Solo se utiliza para meses abiertos, si el mes está cerrado se utiliza qty_unidades_totales. Solo se suman los materiales cuyo código, sin los ceros de la izquierda, empieza por 5 (`TRIM(LEADING '0' FROM id_material) LIKE '5%'`). Si el código no empieza por 5, no se suman ni las unidades ni la venta neta: entran los que empiezan por 3, por 9 o por cualquier otro dígito. Origen: fct_pedidos_sd (BW YSDUDEST y ZVVQ00).
+- `qty_unidades_estimadas`: Unidades estimadas. Unidades de pedido; en las filas de botellas, botellas × unidades. Solo se utiliza para meses abiertos, si el mes está cerrado se utiliza qty_unidades_totales. Solo se suman los materiales cuyo código, sin los ceros de la izquierda, empieza por 5 (`TRIM(LEADING '0' FROM id_material) LIKE '5%'`). Los que empiezan por 3 (como el expositor 305656), por 9 o por cualquier otro dígito quedan fuera: no suman ni unidades ni venta neta. Origen: fct_pedidos_sd (BW YSDUDEST y ZVVQ00).
 - `amt_venta_estimada`: Venta estimada. Importe de pedido. Origen: fct_pedidos_sd (BW YSDIMPEST).
-- `amt_venta_neta_estimada`: Venta neta estimada. Importe de pedido × (100 − % del cliente) / 100, desde 2018; el % sale de la tabla de porcentajes por cliente de BW. Solo se utiliza para meses abiertos, si el mes está cerrado se utiliza amt_venta_neta. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM id_material) LIKE '5%'`). Si no empieza por 5, no se suma ni la venta neta ni las unidades, empiece por 3, por 9 o por otro dígito. Origen: fct_pedidos_sd y fichero ZOPEST (BW ZVNETAEST).
+- `amt_venta_neta_estimada`: Venta neta estimada. Importe de pedido × (100 − % del cliente) / 100, desde 2018; el % sale de la tabla de porcentajes por cliente de BW. Solo se utiliza para meses abiertos, si el mes está cerrado se utiliza amt_venta_neta. Al sumar, solo materiales cuyo código sin ceros empieza por 5 (`TRIM(LEADING '0' FROM id_material) LIKE '5%'`). Si empieza por 3, por 9 o por cualquier otro dígito, queda fuera: no suma ni venta neta ni unidades. Origen: fct_pedidos_sd y fichero ZOPEST (BW ZVNETAEST).
 - `amt_venta_neta_estimada_abierta`: Venta neta estimada abierta. Venta neta estimada solo de los meses no cerrados (desde el mes siguiente al último mes cerrado); antes, 0. Mismo filtro de material: solo códigos que empiezan por 5. Si no empieza por 5, no se suma ni la venta neta ni las unidades. Origen: tabla ZTABMA de SAP (BW ZVNETESTA).
 - `aud_tme_carga`: Fecha de carga. Fecha y hora (UTC) de la última carga de la tabla en Databricks.
 
@@ -402,9 +402,9 @@ Columnas:
 - `des_responsable`: Responsable. Responsable por centro de coste y clase de coste; solo filas de centros de coste. Origen: fichero manual ZRESCECO de BW (BW ZRESPON).
 - `des_area`: Área. Área por centro de coste y clase de coste; solo centros de coste. Origen: fichero manual ZO_AREA de BW, sin cambios desde 2019 (BW Z_AREA).
 - `des_concepto`: Concepto. En centros de coste, por centro y clase de coste; en órdenes, por clase de coste (BW casi nunca lo encuentra en órdenes por un fallo de su rutina). Origen: fichero manual ZO_AREA de BW (BW Z_CONCEP).
-- `ref_jerarquia_1`: Marca Clave. Marca de la orden según CO-PA (en BW sale casi siempre vacía por fallos de su rutina). Origen: SAP CE1KH01 y CE4KH01 (BW YCOPAPH1).
-- `ref_jerarquia_2`: Submarca Clave. Submarca de la orden según CO-PA, igual que ref_jerarquia_1. Origen: SAP CE1KH01 y CE4KH01 (BW YCOPAPH2).
-- `ref_jerarquia_3`: Variedad Clave. Variedad de la orden según CO-PA, igual que ref_jerarquia_1. Origen: SAP CE1KH01 y CE4KH01 (BW YCOPAPH3).
+- `ref_marca`: Marca Clave. Marca de la orden según CO-PA (en BW sale casi siempre vacía por fallos de su rutina). Origen: SAP CE1KH01 y CE4KH01 (BW YCOPAPH1).
+- `ref_submarca`: Submarca Clave. Submarca de la orden según CO-PA. Origen: SAP CE1KH01 y CE4KH01 (BW YCOPAPH2).
+- `ref_variedad`: Variedad Clave. Variedad de la orden según CO-PA. Origen: SAP CE1KH01 y CE4KH01 (BW YCOPAPH3).
 - `des_texto_posicion`: Texto de la posición. Origen: SAP COEP.SGTXT.
 - `des_texto_documento`: Texto del documento. Origen: SAP COBK.BLTXT.
 - `ref_usuario`: Usuario. Usuario de SAP que contabilizó. Origen: SAP COBK.USNAM.
