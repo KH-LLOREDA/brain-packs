@@ -111,6 +111,9 @@ a KHub regala el acceso a quien la abra.
 - Al crear, 403: hace falta rol editor o admin en KHub. Díselo al usuario.
 - Al crear, 409: el nombre ya existe. Busca la clave con `khubbi_list_app_keys`.
 - Al crear, 422: una query no existe, está inactiva o el usuario no la ve.
+- En la aplicación, 422: lee `detail`, que dice qué campo, medida o valor falla.
+  Un filtro lleva un solo valor en `value`; varios valores van en `values` con el
+  operador `in`. Los nombres se copian tal cual de `khubbi_get_published_query`.
 - En la aplicación, 401: la clave está anulada o se ha generado otra.
 - En la aplicación, 403: la query no está en la clave (`khubbi_update_app_key`)
   o quien la creó ya no tiene acceso a ella.

@@ -1,6 +1,6 @@
 id: khub-bi
 name: "KHub BI"
-version: 0.3.16
+version: 0.3.17
 description: >-
   Permite a Brain consultar datos de KHub mediante sus consultas publicadas y
   a Khai consultar y modificar modelos semánticos y conectar a KHub las

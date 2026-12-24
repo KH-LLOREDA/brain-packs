@@ -83,8 +83,13 @@ que la capa de herramientas no admite.
 ## Conectar aplicaciones
 
 Desde 0.3.16 Khai crea la clave de KHub de las aplicaciones que construye
-(capability `khub_app_connection`). El pack la añade a `developer_agent`, y el
-agente principal puede cargarla cuando la necesite.
+(capability `khub_app_connection`). La carga el agente principal cuando la
+necesita.
+
+Quién puede usarla se decide en Brain, en Usuarios > Roles y Permisos >
+Capacidades: un pack no puede asignar permisos a un rol. Está pensada para Power
+User y no para Usuario Estándar. No se añade a ningún agente por defecto, porque
+Brain no comprueba el rol en las capabilities por defecto de un agente.
 
 - `khubbi_create_app_key` crea una clave que solo lee las queries indicadas, con
   los permisos de quien la pide. Exige rol editor o admin en KHub.
