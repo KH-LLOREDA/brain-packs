@@ -1,0 +1,100 @@
+# Ids generados del OpenAPI del ERP: <slug de la conexión>_<operationId>.
+# Cada operación de /api/erp va en una capacidad: lo comprueba `npm test` en kh-erp/api, que lee este directorio.
+# La sección «Agentes de IA» del ERP toma el nombre de la capacidad de su descripción: «KH ERP, <nombre>: …».
+- id: kh_erp_read
+  description: "KH ERP, consulta: contexto del usuario, cuadro de mando del mes, clientes y proveedores (y su ficha), materiales, pedidos, flujo de documentos, stock, partidas abiertas y balance"
+  category: erp
+  auto_load: false
+  skills: [kh_erp_procesos]
+  tools:
+    - kherp_getContext
+    - kherp_getDashboard
+    - kherp_setUserParameters
+    - kherp_searchCustomers
+    - kherp_searchVendors
+    - kherp_searchMaterials
+    - kherp_listBusinessPartners
+    - kherp_getBusinessPartner
+    - kherp_getSalesOrder
+    - kherp_getPurchaseOrder
+    - kherp_getDocumentFlow
+    - kherp_getAvailability
+    - kherp_listPayments
+    - kherp_getTrialBalance
+    - kherp_getCustomerOpenItems
+    - kherp_getOpenItems
+
+- id: kh_erp_sales
+  description: "KH ERP, ventas: simular y crear pedidos, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_procesos]
+  tools:
+    - kherp_simulateSalesOrder
+    - kherp_createSalesOrder
+    - kherp_createDelivery
+    - kherp_postGoodsIssue
+    - kherp_reverseGoodsIssue
+    - kherp_createBilling
+    - kherp_createOrderBilling
+    - kherp_cancelBilling
+
+- id: kh_erp_purchasing
+  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_procesos]
+  tools:
+    - kherp_listPurchasePriceScales
+    - kherp_simulatePurchaseOrder
+    - kherp_createPurchaseOrder
+    - kherp_changePurchaseOrderItem
+    - kherp_postGoodsReceipt
+    - kherp_reverseGoodsReceipt
+    - kherp_simulateSupplierInvoice
+    - kherp_postSupplierInvoice
+    - kherp_simulateDirectSupplierInvoice
+    - kherp_createDirectSupplierInvoice
+    - kherp_cancelSupplierInvoice
+
+- id: kh_erp_finance
+  description: "KH ERP, finanzas: simular y contabilizar cobros y pagos (y anularlos), asientos manuales y valoración de partidas en divisa"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_procesos]
+  tools:
+    - kherp_simulatePayment
+    - kherp_postIncomingPayment
+    - kherp_postOutgoingPayment
+    - kherp_reversePayment
+    - kherp_simulateJournalEntry
+    - kherp_postJournalEntry
+    - kherp_simulateCurrencyValuation
+    - kherp_postCurrencyValuation
+    - kherp_cancelCurrencyValuation
+
+- id: kh_erp_inventory
+  description: "KH ERP, stock: movimientos de mercancías (fabricación, consumos, traslados entre almacenes, desguaces, regularizaciones) y stock en control de calidad"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_procesos]
+  tools:
+    - kherp_postGoodsMovement
+    - kherp_getQualityStock
+    - kherp_releaseQualityStock
+
+- id: kh_erp_master_data
+  description: "KH ERP, datos maestros: modificar interlocutores (datos generales, dirección, bloqueo) y sus datos de cliente y proveedor (condición de pago, moneda, impuesto, incoterms)"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_procesos]
+  tools:
+    - kherp_updateBusinessPartner
+    - kherp_setCustomerSalesData
+    - kherp_setCustomerCompanyData
+    - kherp_setVendorCompanyData

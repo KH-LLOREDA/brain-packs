@@ -1,0 +1,16 @@
+id: apps-kh-erp
+name: "Apps: KH ERP"
+version: 0.2.0
+description: >-
+  Conecta Brain con la API de negocio de KH ERP (/api/erp, estilo SAP S/4: ventas,
+  compras, stock y finanzas). Las tools se generan del OpenAPI que publica el propio
+  ERP y cada llamada viaja con el token Keycloak del usuario de Brain, así que el ERP
+  aplica sus permisos y su ámbito organizativo: el agente puede exactamente lo mismo
+  que la persona en nombre de la cual actúa, y la auditoría lo registra como
+  "brain-gui · <usuario>".
+
+  Requisitos: Brain y KH ERP en el mismo realm de Keycloak, el usuario entra en Brain
+  por SSO y el cliente brain-gui lleva el mapper de audiencia kh-erp
+  (KEYCLOAK_AUDIENCE_CLIENTS=brain-gui en el setup de Keycloak del ERP).
+requires: []
+requires_brain: ">=3.0.0"
