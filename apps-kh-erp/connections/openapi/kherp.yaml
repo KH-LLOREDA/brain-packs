@@ -1,0 +1,9 @@
+name: "KH ERP"
+slug: kherp
+description: "API de negocio de KH ERP (ventas, compras, stock, finanzas) con los permisos del usuario."
+# Ajusta host/puerto a tu despliegue. En local el ERP corre fuera de Docker.
+spec_url: "http://host.docker.internal:3337/api/erp/openapi.json"
+base_url: "http://host.docker.internal:3337"
+auth_type: keycloak_user
+timeout: 30
+generate_tools: true
