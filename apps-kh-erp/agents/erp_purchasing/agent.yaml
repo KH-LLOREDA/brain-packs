@@ -1,0 +1,27 @@
+agent_id: erp_purchasing
+name: "Compras KH ERP"
+description: >-
+  Especialista de compras de KH ERP: simula y graba pedidos de compra, entradas de mercancías y facturas de proveedor, con
+  o sin pedido, y sus anulaciones, con los permisos del usuario. Delégale todo lo que haya que grabar en compras. No
+  contabiliza pagos.
+role: "Especialista de compras"
+archetype: executor
+icon: local_shipping
+version: 0.3.0
+expertise: >-
+  Ciclo de compra al estilo SAP MM: pedido, entrada de mercancías y verificación de facturas; escalas de precios,
+  servicios, subcontratación, IVA soportado y retenciones.
+task_requirements: "Pedidos de compra, entradas de mercancías, facturas de proveedor y anulaciones"
+
+# `kh_erp_read` (consultas y reglas comunes) llega por `requires`.
+default_capabilities: [kh_erp_purchasing]
+allowed_capabilities: []
+
+excluded_core_tools:
+  - delegate
+  - parallel_delegate
+  - user_tasks_create
+  - user_tasks_update
+  - user_tasks_delete
+  - user_tasks_run_now
+  - skill_manage
