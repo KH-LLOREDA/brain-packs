@@ -77,6 +77,18 @@
     - kherp_postCurrencyValuation
     - kherp_cancelCurrencyValuation
 
+- id: kh_erp_controlling
+  description: "KH ERP, controlling: cuenta de resultados por meses, márgenes por cliente, cadena, canal, país, marca o material, y detalle de cada línea. Para analizar rentabilidad, delega en `erp_controlling`"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_margenes]
+  tools:
+    - kherp_getResultStatement
+    - kherp_getMargin
+    - kherp_getMarginLineDetail
+    - kherp_getMarginValues
+
 - id: kh_erp_inventory
   description: "KH ERP, stock: movimientos de mercancías (fabricación, consumos, traslados entre almacenes, desguaces, regularizaciones) y stock en control de calidad"
   category: erp

@@ -18,6 +18,8 @@ metadata:
 - **Asiento manual**: `kherp_simulateJournalEntry` y, con el visto bueno del usuario, `kherp_postJournalEntry`.
   SA de mayor, DR/DG factura o abono de cliente, KR/KG de proveedor. En las líneas de cliente o proveedor se indica
   el interlocutor (va a su cuenta asociada); las cuentas asociadas no admiten contabilización directa. Debe cuadrar.
+  Un gasto o ingreso de un cliente (un cargo, una promoción) lleva en su línea `resultCustomer`, o `resultCustomerNode` si es
+  de toda la cadena, y `resultMaterial` si es de un producto: así entra en su margen.
 - **Valoración de divisa** (cierre de mes): `kherp_simulateCurrencyValuation` a la fecha de cierre y, con el visto
   bueno del usuario, `kherp_postCurrencyValuation`. Es una por sociedad y fecha, y se revierte sola al día siguiente.
   `kherp_cancelCurrencyValuation` anula las dos partes.
