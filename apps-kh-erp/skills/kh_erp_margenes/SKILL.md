@@ -22,7 +22,7 @@ los descuentos, que en el diario van netos en la cuenta de ventas. Ingresos en p
 - **¿De qué se compone una línea?** `kherp_getMarginLineDetail` con el código de la línea: cuentas y descuentos de factura.
 - **¿Qué código tiene una cadena, un canal o una marca?** `kherp_getMarginValues`. Los clientes y materiales, con sus búsquedas.
 
-Para combinar, filtra por una característica y agrupa por otra: las marcas de una cadena son `chain=1516&groupBy=brand`. El
+Para combinar, filtra por una característica y agrupa por otra: las marcas de una cadena son `chain=<código>` con `groupBy=brand`. El
 `filter` de cada fila de `kherp_getMargin` son los filtros que la aíslan.
 
 ## Cómo leerlo
