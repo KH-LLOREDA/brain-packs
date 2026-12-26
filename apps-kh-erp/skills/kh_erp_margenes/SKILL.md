@@ -29,8 +29,12 @@ Para combinar, filtra por una característica y agrupa por otra: las marcas de u
 
 - Los códigos y nombres de las líneas llegan en `meta.lines` y son configurables: no los des por sabidos. En `values` están
   los importes y en `percents` el porcentaje sobre la venta neta. Los subtotales (`kind: subtotal`) acumulan lo anterior.
-- **Sin asignar** (`-` en los filtros) es lo que contabilidad no lleva a esa característica: muchos cargos van a la cadena y
-  no a un cliente, y casi ninguno a un material. Marketing y estructura no van a ninguno. Si es relevante, dilo.
+- **Reparto**: por defecto (`allocated=true`), los cargos de cadena, el marketing, el trade, el transporte y la estructura llegan a cada
+  cliente y producto en proporción a su venta facturada. Con `allocated=false` solo queda lo imputado directamente. El total
+  de la sociedad es el mismo. Para juzgar a un cliente por lo que se ha negociado con él, mira hasta el margen bruto o usa
+  `allocated=false`; al dar un margen comercial, di que incluye gastos repartidos. En el detalle de una línea, `direct` es lo
+  propio de la selección y `allocated` su parte de gastos comunes.
+- **Sin asignar** (`-` en los filtros) es lo que no lleva esa característica ni se reparte. Si es relevante, dilo.
 - El **coste de la venta** es el real del material en el mes cuando el ERP lo conoce; si no, el estándar. El detalle de la línea
   separa la diferencia (`type: actualCost`). Antes de atribuir una variación a la fabricación, mira esa parte.
 - Los **rappels en factura** son descuentos; la línea de rappels lleva solo los que se contabilizan aparte.

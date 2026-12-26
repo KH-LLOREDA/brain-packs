@@ -7,7 +7,7 @@ description: >-
 role: "Especialista de controlling"
 archetype: executor
 icon: query_stats
-version: 0.4.1
+version: 0.4.2
 expertise: >-
   Rentabilidad al estilo SAP CO-PA: de la venta a tarifa a la venta neta, margen bruto y margen comercial, comparativas
   entre clientes, marcas y meses, y explicación de las desviaciones.
