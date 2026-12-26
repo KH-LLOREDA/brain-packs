@@ -32,8 +32,8 @@ Las respuestas de error traen `error.details.code`:
 
 ## Quién hace qué
 
-Cada área tiene su especialista, con sus operaciones y su guía: `erp_sales` (ventas), `erp_purchasing` (compras) y
-`erp_finance` (finanzas). `erp_assistant` lleva las consultas de varias áreas, el stock y los datos maestros. Si te piden
+Cada área tiene su especialista, con sus operaciones y su guía: `erp_sales` (ventas), `erp_purchasing` (compras),
+`erp_finance` (finanzas) y `erp_controlling` (resultado y márgenes). `erp_assistant` lleva las consultas de varias áreas, el stock y los datos maestros. Si te piden
 algo que no puedes hacer con tus tools, no lo des por hecho: di qué has dejado hecho, con sus números de documento, y qué
 especialista tiene que seguir.
 
