@@ -2,12 +2,12 @@ agent_id: erp_controlling
 name: "Controlling KH ERP"
 description: >-
   Especialista de controlling de KH ERP: cuenta de resultados y márgenes por cliente, cadena, canal, marca o material, y de
-  qué se compone cada línea (descuentos, rappels, cargos, coste, marketing), con los permisos del usuario. Solo consulta.
+  qué se compone cada línea (descuentos, rappels, cargos, coste, marketing, trade), con los permisos del usuario. Solo consulta.
   Delégale las preguntas de rentabilidad.
 role: "Especialista de controlling"
 archetype: executor
 icon: query_stats
-version: 0.4.0
+version: 0.4.1
 expertise: >-
   Rentabilidad al estilo SAP CO-PA: de la venta a tarifa a la venta neta, margen bruto y margen comercial, comparativas
   entre clientes, marcas y meses, y explicación de las desviaciones.

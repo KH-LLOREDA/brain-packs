@@ -31,6 +31,13 @@ Para combinar, filtra por una característica y agrupa por otra: las marcas de u
   los importes y en `percents` el porcentaje sobre la venta neta. Los subtotales (`kind: subtotal`) acumulan lo anterior.
 - **Sin asignar** (`-` en los filtros) es lo que contabilidad no lleva a esa característica: muchos cargos van a la cadena y
   no a un cliente, y casi ninguno a un material. Marketing y estructura no van a ninguno. Si es relevante, dilo.
-- El coste de la venta es el **coste estándar** del material, no el real de fabricación.
+- El **coste de la venta** es el real del material en el mes cuando el ERP lo conoce; si no, el estándar. El detalle de la línea
+  separa la diferencia (`type: actualCost`). Antes de atribuir una variación a la fabricación, mira esa parte.
+- Los **rappels en factura** son descuentos; la línea de rappels lleva solo los que se contabilizan aparte.
+- **Marketing** son los gastos de las órdenes de marketing, y **trade** los de promociones en el cliente, las muestras y los
+  regalos. Un gasto de comunicación sin orden está en estructura.
+- El punto verde y el producto de las promociones se **calculan** por unidad vendida, no salen del diario. La línea de
+  regularización los compensa, igual que la de compras, fabricación y existencias compensa el coste real: por eso el total
+  sigue siendo el contable. No las presentes como ingresos.
 - La jerarquía, el canal y la marca son los de hoy en los maestros, también para períodos pasados.
 - Un 403 (`authz.denied`) significa que el usuario no puede ver márgenes: dilo y no busques otra vía.
