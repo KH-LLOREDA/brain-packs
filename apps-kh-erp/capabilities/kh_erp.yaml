@@ -1,6 +1,7 @@
 # Ids generados del OpenAPI del ERP: <slug de la conexión>_<operationId>.
 # Cada operación de /api/erp va en una capacidad: lo comprueba `npm test` en kh-erp/api, que lee este directorio.
 # La sección «Agentes de IA» del ERP toma el nombre de la capacidad de su descripción: «KH ERP, <nombre>: …».
+# `kh_erp_read` llega a todas por `requires`, con las reglas comunes; cada área añade su guía.
 - id: kh_erp_read
   description: "KH ERP, consulta: contexto del usuario, cuadro de mando del mes, clientes y proveedores (y su ficha), materiales, pedidos, flujo de documentos, stock, partidas abiertas y balance"
   category: erp
@@ -25,11 +26,11 @@
     - kherp_getOpenItems
 
 - id: kh_erp_sales
-  description: "KH ERP, ventas: simular y crear pedidos, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones"
+  description: "KH ERP, ventas: simular y crear pedidos, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones. Para grabar, delega en `erp_sales`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
-  skills: [kh_erp_procesos]
+  skills: [kh_erp_ventas]
   tools:
     - kherp_simulateSalesOrder
     - kherp_createSalesOrder
@@ -41,11 +42,11 @@
     - kherp_cancelBilling
 
 - id: kh_erp_purchasing
-  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido"
+  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido. Para grabar, delega en `erp_purchasing`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
-  skills: [kh_erp_procesos]
+  skills: [kh_erp_compras]
   tools:
     - kherp_listPurchasePriceScales
     - kherp_simulatePurchaseOrder
@@ -60,11 +61,11 @@
     - kherp_cancelSupplierInvoice
 
 - id: kh_erp_finance
-  description: "KH ERP, finanzas: simular y contabilizar cobros y pagos (y anularlos), asientos manuales y valoración de partidas en divisa"
+  description: "KH ERP, finanzas: simular y contabilizar cobros y pagos (y anularlos), asientos manuales y valoración de partidas en divisa. Para grabar, delega en `erp_finance`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
-  skills: [kh_erp_procesos]
+  skills: [kh_erp_finanzas]
   tools:
     - kherp_simulatePayment
     - kherp_postIncomingPayment
@@ -81,7 +82,7 @@
   category: erp
   auto_load: false
   requires: [kh_erp_read]
-  skills: [kh_erp_procesos]
+  skills: [kh_erp_stock]
   tools:
     - kherp_postGoodsMovement
     - kherp_getQualityStock
@@ -92,7 +93,7 @@
   category: erp
   auto_load: false
   requires: [kh_erp_read]
-  skills: [kh_erp_procesos]
+  skills: [kh_erp_datos_maestros]
   tools:
     - kherp_updateBusinessPartner
     - kherp_setCustomerSalesData

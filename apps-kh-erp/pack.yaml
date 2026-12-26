@@ -1,6 +1,6 @@
 id: apps-kh-erp
 name: "Apps: KH ERP"
-version: 0.2.0
+version: 0.3.0
 description: >-
   Conecta Brain con la API de negocio de KH ERP (/api/erp, estilo SAP S/4: ventas,
   compras, stock y finanzas). Las tools se generan del OpenAPI que publica el propio

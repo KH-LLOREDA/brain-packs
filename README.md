@@ -38,8 +38,9 @@ siguen en el core de Brain, el pack aporta el agente/capacidad/conocimiento):
 - `office-mail` — visor de correo embebible (`handler=email`, agente `mail_viewer`).
   Runtime `mail-viewer`; tools `mail_viewer_*` del OpenAPI. No sustituye Graph.
 - `apps-khlloreda-strapi` — `khlloreda_assistant` + capability `khlloreda_apps` (Intranet Nova: noticias, Comité de Empresa y PDFs adjuntos, novedades, aplicaciones y catálogo SAP; Producteca, fichajes propios y menú vía Strapi).
-- `apps-kh-erp` — `erp_assistant` + capabilities `kh_erp_*` por área (ventas, compras, finanzas, stock y datos
-  maestros de KH ERP). Tools `kherp_*` del OpenAPI del ERP, con los permisos del usuario.
+- `apps-kh-erp` — KH ERP: `erp_sales`, `erp_purchasing` y `erp_finance` (especialistas) y `erp_assistant` (consultas,
+  stock y datos maestros), con una capability `kh_erp_*` y una guía por área. Coordina Khai. Tools `kherp_*` del
+  OpenAPI del ERP, con los permisos del usuario.
 - `data-databricks` — `databricks_analyst` + capability `databricks_query` (Databricks Lakehouse).
 - `creative-blender` — `blender_3d_creator` (creación 3D en Blender vía MCP/VNC).
   Tile de Aplicaciones `blender`.
