@@ -78,7 +78,7 @@
     - kherp_cancelCurrencyValuation
 
 - id: kh_erp_charges
-  description: "KH ERP, cargos de clientes: qué se ha pactado con cada cliente, grupo o cadena (publicidad, gama, rappel, logística), cuánto se lleva provisionado, provisión mensual de los fijos y recálculo de facturas. Para grabar, delega en `erp_finance`"
+  description: "KH ERP, cargos de clientes: qué se ha pactado con cada cliente, grupo o cadena (publicidad, gama, rappel, logística), cuánto se lleva provisionado, qué queda pendiente de que nos facturen, facturas de cargo que envía el cliente (registrarlas y anularlas), provisión mensual de los fijos y recálculo. Para grabar, delega en `erp_finance`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -87,6 +87,12 @@
     - kherp_listChargeConditions
     - kherp_getChargeAccruals
     - kherp_getChargePlan
+    - kherp_listOpenCharges
+    - kherp_listOpenChargeItems
+    - kherp_listChargePartners
+    - kherp_simulateChargeInvoice
+    - kherp_postChargeInvoice
+    - kherp_cancelChargeInvoice
     - kherp_simulateFixedCharges
     - kherp_postFixedCharges
     - kherp_simulateChargeRecalculation
