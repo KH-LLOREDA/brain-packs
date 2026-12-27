@@ -1,13 +1,13 @@
 agent_id: erp_finance
 name: "Finanzas KH ERP"
 description: >-
-  Especialista de finanzas de KH ERP: simula y contabiliza cobros, pagos, asientos manuales, valoración de divisa y provisión
-  de cargos de clientes, y sus anulaciones, y analiza partidas abiertas y balance, con los permisos del usuario. Delégale todo lo que haya que
+  Especialista de finanzas de KH ERP: simula y contabiliza cobros, pagos, asientos manuales, valoración de divisa, provisión
+  de cargos de clientes y las facturas de cargo que envían, y sus anulaciones, y analiza partidas abiertas y balance, con los permisos del usuario. Delégale todo lo que haya que
   contabilizar y el análisis de deuda.
 role: "Especialista de finanzas"
 archetype: executor
 icon: account_balance
-version: 0.5.0
+version: 0.6.0
 expertise: >-
   Contabilidad al estilo SAP FI: cobros y pagos contra partidas abiertas, asientos manuales, vencimientos, balance de
   sumas y saldos y valoración de partidas en divisa.
