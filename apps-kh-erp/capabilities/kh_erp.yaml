@@ -41,6 +41,19 @@
     - kherp_createOrderBilling
     - kherp_cancelBilling
 
+- id: kh_erp_claims
+  description: "KH ERP, reclamaciones de clientes: qué hacer con el documento que manda un cliente (nota de cargo, factura rectificativa, albarán corregido), si es una reclamación sobre una factura nuestra o un cargo comercial; buscar la factura, comprobar qué no ha recibido o qué precio está mal, y abonarlo o anular el abono. Para grabar, delega en `erp_sales` con la transcripción completa del documento: el especialista no ve las imágenes"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_reclamaciones]
+  tools:
+    - kherp_findInvoices
+    - kherp_getInvoiceClaims
+    - kherp_simulateInvoiceClaim
+    - kherp_postInvoiceClaim
+    - kherp_cancelInvoiceClaim
+
 - id: kh_erp_purchasing
   description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido. Para grabar, delega en `erp_purchasing`"
   category: erp

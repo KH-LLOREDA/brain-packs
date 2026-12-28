@@ -18,5 +18,6 @@ metadata:
    `kherp_reverseGoodsIssue` la anula y deja la entrega abierta; si está facturada, anula antes la factura.
 4. **Factura**: `kherp_createBilling` sobre la entrega con salida. Genera la partida abierta del cliente.
    `kherp_cancelBilling` la anula. Las solicitudes de abono (CR) y de cargo (DR) no llevan entrega: se facturan
-   desde el pedido con `kherp_createOrderBilling`.
+   desde el pedido con `kherp_createOrderBilling`. Si un cliente reclama algo de una factura, usa `kherp_postInvoiceClaim`, no
+   una solicitud de abono: queda ligado a la factura.
 5. **Cobro**: lo contabiliza finanzas (`erp_finance`). Lo que debe el cliente se ve en `kherp_getCustomerOpenItems`.

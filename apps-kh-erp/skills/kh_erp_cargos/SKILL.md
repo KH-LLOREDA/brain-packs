@@ -12,7 +12,8 @@ metadata:
 
 Un cargo es lo que el cliente nos factura por publicidad, gama, rappel fuera de factura, logística… El ERP lo provisiona
 (gasto contra una cuenta de cargos pendientes) antes de recibir su factura. No son los descuentos en factura ni las
-solicitudes de cargo (DR), que son facturas nuestras.
+solicitudes de cargo (DR), que son facturas nuestras. Tampoco las notas de cargo por mercancía no recibida o precios de una
+factura: son reclamaciones y se abonan contra ella (`erp_sales`, `kherp_postInvoiceClaim`).
 
 ## Consultar
 
