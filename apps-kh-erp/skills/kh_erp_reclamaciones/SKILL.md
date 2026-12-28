@@ -18,6 +18,9 @@ importe), base, IVA y total, y el motivo.
 
 - Solo quien recibe el mensaje ve las imágenes. **Si lo encargas a otro agente, pásale la transcripción completa**, no un
   resumen, y di qué no se lee bien.
+- **Transcribe solo lo que está escrito.** Un dato que el documento no trae (NIF, tipo de IVA, vencimiento, forma de pago) no se pone ni
+  se supone: el ERP lo calcula o se pregunta. Si en un mensaje posterior ya no ves el documento, usa solo lo que quedó escrito en
+  la conversación y pide que lo adjunten otra vez si falta algo.
 - El signo depende de cómo lo emita: un «abono» negativo del cliente y una «nota de cargo» positiva piden lo mismo.
 - No des por bueno un número corregido a mano, tachado o borroso: compruébalo con la factura.
 - Las líneas que no cobran nada (importe cero, unidades recibidas de otra referencia) no se abonan; cuéntalas.

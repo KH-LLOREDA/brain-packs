@@ -52,6 +52,7 @@ Las condiciones se crean y cambian en la página «Condiciones» del ERP (Cargos
    proveedor que emite sus facturas; `kherp_listOpenCharges` con ese `partner` enseña cada cargo y ejercicio con saldo.
 2. Reparte la factura por cargo y ejercicio. El ejercicio es el del cargo, no el de la factura: en enero suelen facturar el año
    anterior. Si el concepto no dice claramente qué cargo es, enseña las opciones y pregunta.
+   `dueDate`, `taxCode` y `taxAmount` se envían solo si están en la factura o los da el usuario; si no, los pone el ERP.
 3. `kherp_simulateChargeInvoice` y enseña, por cargo, lo facturado, lo que se liquida, la diferencia y lo que queda
    (`remaining`), con el total y el vencimiento. El total tiene que ser el de la factura.
 4. Con el visto bueno, `kherp_postChargeInvoice`.

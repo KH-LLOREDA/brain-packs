@@ -42,7 +42,7 @@
     - kherp_cancelBilling
 
 - id: kh_erp_claims
-  description: "KH ERP, reclamaciones de clientes: qué hacer con el documento que manda un cliente (nota de cargo, factura rectificativa, albarán corregido), si es una reclamación sobre una factura nuestra o un cargo comercial; buscar la factura, comprobar qué no ha recibido o qué precio está mal, y abonarlo o anular el abono. Para grabar, delega en `erp_sales` con la transcripción completa del documento: el especialista no ve las imágenes"
+  description: "KH ERP, reclamaciones de clientes: qué hacer con el documento que manda un cliente (nota de cargo, factura rectificativa, albarán corregido), si es una reclamación sobre una factura nuestra o un cargo comercial; buscar la factura, comprobar qué no ha recibido o qué precio está mal, y abonarlo o anular el abono. Para grabar, delega en `erp_sales` con la transcripción del documento, que el especialista no ve: todo lo que está escrito en él y nada que no lo esté"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -91,7 +91,7 @@
     - kherp_cancelCurrencyValuation
 
 - id: kh_erp_charges
-  description: "KH ERP, cargos de clientes: qué se ha pactado con cada cliente, grupo o cadena (publicidad, gama, rappel, logística), cuánto se lleva provisionado, qué queda pendiente de que nos facturen, facturas de cargo que envía el cliente (registrarlas y anularlas), antigüedad de lo pendiente y cierre de lo que ya no van a facturar, conciliación con contabilidad, provisión mensual de los fijos y recálculo. Para grabar, delega en `erp_finance`"
+  description: "KH ERP, cargos de clientes: qué se ha pactado con cada cliente, grupo o cadena (publicidad, gama, rappel, logística), cuánto se lleva provisionado, qué queda pendiente de que nos facturen, facturas de cargo que envía el cliente (registrarlas y anularlas), antigüedad de lo pendiente y cierre de lo que ya no van a facturar, conciliación con contabilidad, provisión mensual de los fijos y recálculo. Para grabar, delega en `erp_finance`; si es un documento adjunto, con lo que está escrito en él y nada que no lo esté"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
