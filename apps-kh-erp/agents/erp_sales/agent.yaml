@@ -1,20 +1,21 @@
 agent_id: erp_sales
 name: "Ventas KH ERP"
 description: >-
-  Especialista de ventas de KH ERP: simula y graba pedidos, entregas, salidas de mercancías, facturas, abonos y cargos, y
-  sus anulaciones, y resuelve las reclamaciones de clientes sobre facturas (mercancía no recibida, precios), con los permisos del
-  usuario. Delégale todo lo que haya que grabar en ventas. No contabiliza cobros.
+  Especialista de ventas de KH ERP: consulta, simula y graba ofertas y pedidos, convierte ofertas en pedidos o las rechaza,
+  y lleva entregas, salidas de mercancías, facturas, abonos, cargos y sus anulaciones. También resuelve reclamaciones de
+  clientes sobre facturas (mercancía no recibida, precios), con los permisos del usuario. Delégale todo lo que haya que
+  grabar en ventas. No contabiliza cobros.
 role: "Especialista de ventas"
 archetype: executor
 icon: shopping_cart
-version: 0.8.0
+version: 0.9.0
 expertise: >-
-  Ciclo de venta al estilo SAP SD: pedido, entrega, salida de mercancías y factura; devoluciones, abonos, cargos y
-  condiciones de precio por cliente.
-task_requirements: "Pedidos de venta, entregas, salidas de mercancías, facturas, abonos, reclamaciones de clientes y anulaciones"
+  Ciclo de venta al estilo SAP SD: oferta, pedido, entrega, salida de mercancías y factura; conversiones parciales,
+  devoluciones, abonos, cargos y condiciones de precio por cliente.
+task_requirements: "Ofertas y pedidos de venta, conversiones, rechazos, entregas, salidas de mercancías, facturas, abonos, reclamaciones de clientes y anulaciones"
 
 # `kh_erp_read` (consultas y reglas comunes) llega por `requires`.
-default_capabilities: [kh_erp_sales, kh_erp_claims]
+default_capabilities: [kh_erp_sales, kh_erp_claims, kh_erp_quotations]
 allowed_capabilities: []
 
 excluded_core_tools:

@@ -41,6 +41,20 @@
     - kherp_createOrderBilling
     - kherp_cancelBilling
 
+- id: kh_erp_quotations
+  description: "KH ERP, ofertas de venta: consultar ofertas y su estado, simularlas y crearlas, convertirlas total o parcialmente en pedidos conservando sus precios, y rechazarlas con un motivo. Para grabar, delega en `erp_sales`: toda alta, conversión o rechazo exige confirmación previa"
+  category: erp
+  auto_load: false
+  requires: [kh_erp_read]
+  skills: [kh_erp_ofertas]
+  tools:
+    - kherp_listQuotations
+    - kherp_getQuotation
+    - kherp_simulateQuotation
+    - kherp_createQuotation
+    - kherp_createOrderFromQuotation
+    - kherp_rejectQuotation
+
 - id: kh_erp_claims
   description: "KH ERP, reclamaciones de clientes: qué hacer con el documento que manda un cliente (nota de cargo, factura rectificativa, albarán corregido), si es una reclamación sobre una factura nuestra o un cargo comercial; buscar la factura, comprobar qué no ha recibido o qué precio está mal, y abonarlo o anular el abono. Para grabar, delega en `erp_sales` con la transcripción del documento, que el especialista no ve: todo lo que está escrito en él y nada que no lo esté"
   category: erp
