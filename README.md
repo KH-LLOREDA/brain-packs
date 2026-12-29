@@ -41,6 +41,7 @@ siguen en el core de Brain, el pack aporta el agente/capacidad/conocimiento):
 - `apps-kh-erp` — KH ERP: `erp_sales`, `erp_purchasing`, `erp_finance` y `erp_controlling` (especialistas) y `erp_assistant` (consultas,
   stock y datos maestros), con una capability `kh_erp_*` y una guía por área. Coordina Khai. Tools `kherp_*` del
   OpenAPI del ERP, con los permisos del usuario. Finanzas también consulta, abre y cierra períodos contables;
+  para abrirlos o cerrarlos pide sociedad, ejercicio y mes cuando falten, sin completarlos con el contexto;
   ante un cierre, los demás especialistas explican el área y la fecha válida sin cambiarla ni reabrirlo por su cuenta.
 - `data-databricks` — `databricks_analyst` + capability `databricks_query` (Databricks Lakehouse).
 - `creative-blender` — `blender_3d_creator` (creación 3D en Blender vía MCP/VNC).

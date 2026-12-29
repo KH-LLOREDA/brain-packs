@@ -28,3 +28,6 @@ metadata:
   `areas` limita la operación y, si se omite, actúa sobre las cuatro. Las dos operaciones llevan tarjeta de aprobación,
   son idempotentes y dejan auditoría. Para abrir o cerrar necesitas `fi.period.manage`; consultar requiere
   `fi.period.display`. Nunca uses una apertura de período para sortear el cierre sin que el usuario lo haya pedido.
+  Sociedad, ejercicio y mes tienen que venir del usuario: si falta alguno, pregúntalo y no consultes ni muestres la
+  tarjeta hasta tenerlos. No uses los valores del contexto ni el mes en curso para completarlos. «Este mes» y «el mes
+  pasado» ya indican mes y ejercicio respecto a la fecha de negocio; solo faltaría la sociedad si no la ha dicho.
