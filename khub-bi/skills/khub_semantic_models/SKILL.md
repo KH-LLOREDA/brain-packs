@@ -40,6 +40,15 @@ pide crear o cambiar un modelo o una query.
 2. `khubbi_list_semantic_models`: si un modelo ya tiene la tabla de hechos, añade
    ahí las medidas y publica la query sobre ese modelo.
 
+## Conexiones
+
+KHub no tiene conexiones que crear: la conexión a Databricks está configurada
+en el servidor y la usan todas las tablas que registras con
+`khubbi_register_databricks_table`. Si el usuario pide «crear una conexión» a
+Databricks, explícalo y pasa a registrar las tablas. Una fuente que no sea
+Databricks (un Excel de SharePoint, un fichero) la da de alta un administrador
+desde la pantalla de fuentes de datos de KHub.
+
 ## Paso 2: buscar los campos
 
 1. `khubbi_search_fields` con las palabras de negocio y sus sinónimos, sin
@@ -82,13 +91,25 @@ Espera la confirmación.
 4. Claves compuestas y nombres visibles: `khubbi_update_model_table` con
    `calculated_columns` y `column_metadata`. `calculated_columns` sustituye la
    lista entera: manda todas las columnas calculadas de la tabla a la vez.
+   `column_metadata` se fusiona por columna: manda solo las columnas que cambian;
+   cada una sustituye su ficha entera (`display_name`, `description`,
+   `format_string`…), así que incluye también los campos que quieres conservar.
+   Las demás columnas no se tocan, y una columna con valor `null` pierde su ficha.
+   En una columna calculada puedes usar `TRIM(LEADING '0' FROM columna)` para
+   comparar códigos sin los ceros de la izquierda.
    Clave compuesta: `CONCAT(CAST(id_sociedad_co AS STRING), '-', CAST(id_centro_coste AS STRING))`,
    con el mismo nombre y la misma fórmula en el hecho (`fk_…`) y en la dimensión
    (`pk_…`). Separa con `'-'`; `'|'` no se acepta.
 5. Relaciones: `khubbi_create_relationship` con `from_table_id` = la dimensión,
    `from_column` = su clave, `to_table_id` = el hecho, `to_column` = la clave del
-   hecho, `cardinality: "1:N"`, `cross_filter_direction: "single"`.
-6. Medidas: `khubbi_create_model_measure`.
+   hecho, `cardinality: "1:N"`, `cross_filter_direction: "single"` y, si ayuda,
+   `description`. `khubbi_update_relationship` cambia solo los campos que mandes;
+   `description: ""` la borra.
+6. Medidas: `khubbi_create_model_measure`. El formato que se ve lo deciden las
+   reglas de formato de KHub por el nombre del campo (`coste*`, `importe*`,
+   `amt_*` salen como importe con 2 decimales en euros; `pct_*` como porcentaje):
+   elige el `name` de la medida con eso en cuenta. `format_type` es informativo;
+   para euros usa `currency_eur`.
    - Suma simple: `{name, display_name, description, measure_type: "base", column, aggregation: "sum", columns_used: [column]}`.
    - Suma con condición: `measure_type: "calculated"`, `expression`
      `CASE WHEN <condiciones> THEN <columna> ELSE 0 END`, `depends_on: []` y
@@ -151,3 +172,14 @@ Espera la confirmación.
 3. Ejecuta la tool específica, nunca una llamada HTTP inventada.
 4. Vuelve a leer el modelo y confirma el resultado.
 5. Para cambios de transformación, respeta el orden de los pasos.
+
+## Borrar
+
+Con confirmación explícita y en este orden: quita la query del catálogo
+(`khubbi_assign_query_to_catalog` sin categoría), bórrala
+(`khubbi_delete_published_query`), borra el modelo (`khubbi_delete_semantic_model`)
+y, por último, el dataset (`khubbi_delete_dataset`). Borrar un dataset exige rol
+admin en KHub y solo lo desactiva: la tabla de Databricks no se toca. Si KHub
+responde 409, el dataset aún tiene modelos o queries: díselo al usuario y no
+uses `force=true` sin que lo pida. No borres datasets que no hayas creado tú
+en la conversación o que el usuario no haya nombrado.

@@ -3,7 +3,7 @@
     Busca los campos de un dato en KHub y en Databricks (solo metadatos),
     crea y edita modelos semánticos de KHub y publica las queries que leen
     Brain y Presenton. Confirma el diseño antes de escribir y antes de
-    eliminar tablas, columnas, relaciones o medidas.
+    eliminar tablas, columnas, relaciones, medidas, queries o datasets.
   category: data
   auto_load: false
   skills: [khub_semantic_models, kh_queries_reglas]
@@ -11,6 +11,7 @@
     - khubbi_search_fields
     - khubbi_list_databricks_tables
     - khubbi_register_databricks_table
+    - khubbi_delete_dataset
     - khubbi_list_semantic_models
     - khubbi_get_semantic_model
     - khubbi_create_semantic_model
