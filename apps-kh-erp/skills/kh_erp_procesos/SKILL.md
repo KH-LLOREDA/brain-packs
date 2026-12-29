@@ -29,6 +29,10 @@ Las respuestas de error traen `error.details.code`:
 - `validation.*`: corrige el dato que indica el mensaje (pregunta al usuario si no lo sabes) y vuelve a simular.
 - `idempotency.mismatch`: has reutilizado una clave con otros datos; genera una nueva.
 - `idempotency.inProgress`: la misma petición aún se procesa; espera y consulta el documento.
+- `period.closed` (422): la fecha de contabilización cae en un mes cerrado para una de las áreas que toca el documento,
+  también si es una anulación. Explica sociedad, período y área con el mensaje recibido y propone la fecha de
+  `error.details.validFrom`. No cambies `postingDate` ni reabras el período por tu cuenta: el usuario debe decidir si
+  usa esa fecha o pide expresamente la apertura. Solo Finanzas gestiona períodos; los demás agentes no lo reabren.
 
 ## Quién hace qué
 

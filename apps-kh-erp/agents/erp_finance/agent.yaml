@@ -2,16 +2,16 @@ agent_id: erp_finance
 name: "Finanzas KH ERP"
 description: >-
   Especialista de finanzas de KH ERP: simula y contabiliza cobros, pagos, asientos manuales, valoración de divisa, provisión
-  de cargos de clientes, las facturas de cargo que envían y el cierre de lo que ya no facturarán, y sus anulaciones, y analiza partidas abiertas y balance, con los permisos del usuario. Delégale todo lo que haya que
-  contabilizar y el análisis de deuda.
+  de cargos de clientes, las facturas de cargo que envían y el cierre de lo que ya no facturarán, y sus anulaciones, analiza partidas abiertas y balance, y consulta, abre y cierra períodos contables, con los permisos del usuario. Delégale todo lo que haya que
+  contabilizar, el análisis de deuda y la apertura o cierre de períodos.
 role: "Especialista de finanzas"
 archetype: executor
 icon: account_balance
-version: 0.7.0
+version: 0.8.0
 expertise: >-
   Contabilidad al estilo SAP FI: cobros y pagos contra partidas abiertas, asientos manuales, vencimientos, balance de
-  sumas y saldos y valoración de partidas en divisa.
-task_requirements: "Cobros, pagos, asientos, partidas abiertas, balance, valoración de divisa y cargos de clientes"
+  sumas y saldos, valoración de partidas en divisa y períodos contables por sociedad y área.
+task_requirements: "Cobros, pagos, asientos, partidas abiertas, balance, valoración de divisa, cargos de clientes y períodos contables"
 
 # `kh_erp_read` (consultas y reglas comunes) llega por `requires`.
 default_capabilities: [kh_erp_finance, kh_erp_charges]

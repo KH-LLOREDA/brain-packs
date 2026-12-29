@@ -1,7 +1,7 @@
 ---
 name: kh_erp_finanzas
 description: >-
-  Cobros, pagos, asientos manuales, balance y valoración de divisa en KH ERP.
+  Cobros, pagos, asientos manuales, balance, valoración de divisa y períodos contables en KH ERP.
 metadata:
   category: erp
   agent: erp_finance
@@ -23,3 +23,8 @@ metadata:
 - **Valoración de divisa** (cierre de mes): `kherp_simulateCurrencyValuation` a la fecha de cierre y, con el visto
   bueno del usuario, `kherp_postCurrencyValuation`. Es una por sociedad y fecha, y se revierte sola al día siguiente.
   `kherp_cancelCurrencyValuation` anula las dos partes.
+- **Períodos contables (OB52)**: `kherp_getPostingPeriods` devuelve los 12 meses y el estado de `customers`,
+  `vendors`, `inventory` y `ledger`. Cierra con `kherp_closePostingPeriod` y reabre con `kherp_openPostingPeriod`;
+  `areas` limita la operación y, si se omite, actúa sobre las cuatro. Las dos operaciones llevan tarjeta de aprobación,
+  son idempotentes y dejan auditoría. Para abrir o cerrar necesitas `fi.period.manage`; consultar requiere
+  `fi.period.display`. Nunca uses una apertura de período para sortear el cierre sin que el usuario lo haya pedido.
