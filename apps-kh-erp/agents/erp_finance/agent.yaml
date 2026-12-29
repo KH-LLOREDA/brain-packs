@@ -7,7 +7,7 @@ description: >-
 role: "Especialista de finanzas"
 archetype: executor
 icon: account_balance
-version: 0.8.0
+version: 0.8.1
 expertise: >-
   Contabilidad al estilo SAP FI: cobros y pagos contra partidas abiertas, asientos manuales, vencimientos, balance de
   sumas y saldos, valoración de partidas en divisa y períodos contables por sociedad y área.
