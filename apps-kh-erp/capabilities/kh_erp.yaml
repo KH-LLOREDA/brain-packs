@@ -42,7 +42,7 @@
     - kherp_cancelBilling
 
 - id: kh_erp_quotations
-  description: "KH ERP, ofertas de venta: consultar ofertas y su estado, simularlas y crearlas, convertirlas total o parcialmente en pedidos conservando sus precios, y rechazarlas con un motivo. Para grabar, delega en `erp_sales`: toda alta, conversión o rechazo exige confirmación previa"
+  description: "KH ERP, ofertas de venta: consultar ofertas y su estado, simularlas y crearlas, convertirlas total o parcialmente en pedidos conservando sus precios, y rechazarlas con un motivo. validTo es obligatorio: si el usuario no lo da, pregúntaselo y no simules ni propongas la oferta; nunca inventes 30 días u otro valor. Para grabar, delega en `erp_sales`: toda alta, conversión o rechazo exige confirmación previa"
   category: erp
   auto_load: false
   requires: [kh_erp_read]

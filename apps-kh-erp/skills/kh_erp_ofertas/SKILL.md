@@ -29,25 +29,28 @@ No conviertas una oferta `ordered`, `rejected` o `expired`; enseña su estado y 
 
 ## Crear una oferta
 
-1. Resuelve el cliente y los materiales como en un pedido `OR`: la alta lleva la misma cabecera y posiciones, más
-   `validTo`, obligatorio, y opcionalmente `quotationDate` (por defecto, la fecha de negocio). Usa los valores organizativos del contexto si el usuario no indica otros.
-2. `kherp_simulateQuotation` con exactamente los datos que quieres grabar. La simulación no crea la oferta. Enseña
+1. **Sin `validTo` no se simula ni se propone una oferta.** Si el usuario no ha dado una fecha fin de validez, pregúntale
+   «¿Hasta qué fecha debe ser válida la oferta?» y detente hasta que responda. Nunca inventes ni deduzcas esa fecha, no uses
+   30 días ni cualquier otro valor por defecto y no la sustituyas por `quotationDate`.
+2. Con la validez confirmada, resuelve cliente y materiales como en un pedido `OR`: la alta lleva la misma cabecera y posiciones,
+   más `validTo`, obligatorio, y opcionalmente `quotationDate` (por defecto, la fecha de negocio). Usa los valores organizativos del contexto si el usuario no indica otros.
+3. `kherp_simulateQuotation` con exactamente los datos que quieres grabar. La simulación no crea la oferta. Enseña
    posiciones, cantidades, precios, totales y avisos; si el usuario corrige algo, vuelve a simular.
-3. Solo con su confirmación explícita, `kherp_createQuotation` con los mismos datos. Devuelve el número de oferta y su
+4. Solo con su confirmación explícita, `kherp_createQuotation` con los mismos datos. Devuelve el número de oferta y su
    validez. Tanto simular como crear requieren `sd.quotation.create`; la grabación además pasa por aprobación.
 
 ## Convertir una oferta en pedido
 
 1. Lee la oferta con `kherp_getQuotation` y comprueba estado, validez y cantidades pendientes. La conversión es
    **acumulativa**: cada pedido descuenta lo convertido de lo que queda, nunca vuelve a tomar las cantidades originales.
-2. Prepara el pedido con `orderDate`, `requestedDeliveryDate` y `customerReference` solo si proceden:
+2. Prepara el pedido con `orderDate`, `requestedDeliveryDate` y `customerReference` solo si proceden. `orderDate` no puede ser posterior a `validTo`; el último día de validez sí está permitido:
    - **Total**: omite `items` para convertir todo lo pendiente.
    - **Parcial**: indica `items` con las posiciones a convertir, cada una por su `itemNumber`. Pon `quantity` para una
      cantidad parcial; omítela para llevar todo lo pendiente de esa posición. No superes lo pendiente.
 3. Simula antes el pedido resultante con `kherp_simulateSalesOrder`, usando los datos de la oferta y las posiciones y
    cantidades seleccionadas, con sus precios. Enseña el resultado y pide confirmación explícita para esa conversión.
 4. Con el visto bueno, `kherp_createOrderFromQuotation` sobre la clave de la oferta. No uses `kherp_createSalesOrder`
-   para convertirla: esta operación mantiene el vínculo y **preserva los precios de la oferta**; no añadas precios al body.
+   para convertirla: esta operación mantiene el vínculo y **preserva el precio unitario y el desglose (porcentajes y origen) de la oferta**; no añadas precios al body.
 5. Devuelve el número de pedido y lo que queda pendiente. Mientras queden cantidades, la oferta seguirá
    `partially_ordered` y podrá tener conversiones posteriores; cada una necesita una nueva simulación y confirmación.
    La conversión requiere `sd.order.create` y aprobación.
