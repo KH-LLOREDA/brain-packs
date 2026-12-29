@@ -63,3 +63,7 @@ No conviertas una oferta `ordered`, `rejected` o `expired`; enseña su estado y 
 
 **Ninguna grabación se hace sin confirmación previa**: alta, cada conversión y rechazo. Una petición genérica de
 «tramitar ofertas» no confirma operaciones distintas ni conversiones futuras.
+
+Una respuesta verbal o una delegación no sustituye a la tool de escritura. Sin una respuesta de éxito de
+`kherp_createQuotation`, `kherp_createOrderFromQuotation` o `kherp_rejectQuotation`, no afirmes que el documento existe
+ni inventes su número o estado. Si la llamada no se hizo, hazla; si fue rechazada o falló, comunica el error real.

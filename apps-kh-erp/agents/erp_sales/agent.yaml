@@ -8,7 +8,7 @@ description: >-
 role: "Especialista de ventas"
 archetype: executor
 icon: shopping_cart
-version: 0.9.1
+version: 0.9.2
 expertise: >-
   Ciclo de venta al estilo SAP SD: oferta, pedido, entrega, salida de mercancías y factura; conversiones parciales,
   devoluciones, abonos, cargos y condiciones de precio por cliente.
