@@ -88,7 +88,7 @@
     - kherp_cancelSupplierInvoice
 
 - id: kh_erp_finance
-  description: "KH ERP, finanzas: simular y contabilizar cobros y pagos (y anularlos), asientos manuales y valoración de partidas en divisa. Para grabar, delega en `erp_finance`"
+  description: "KH ERP, finanzas: simular y contabilizar cobros y pagos (y anularlos), asientos manuales, valoración de partidas en divisa y consultar, abrir o cerrar períodos contables. Para grabar, delega en `erp_finance`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -103,6 +103,9 @@
     - kherp_simulateCurrencyValuation
     - kherp_postCurrencyValuation
     - kherp_cancelCurrencyValuation
+    - kherp_getPostingPeriods
+    - kherp_closePostingPeriod
+    - kherp_openPostingPeriod
 
 - id: kh_erp_charges
   description: "KH ERP, cargos de clientes: qué se ha pactado con cada cliente, grupo o cadena (publicidad, gama, rappel, logística), cuánto se lleva provisionado, qué queda pendiente de que nos facturen, facturas de cargo que envía el cliente (registrarlas y anularlas), antigüedad de lo pendiente y cierre de lo que ya no van a facturar, conciliación con contabilidad, provisión mensual de los fijos y recálculo. Para grabar, delega en `erp_finance`; si es un documento adjunto, con lo que está escrito en él y nada que no lo esté"
