@@ -64,7 +64,7 @@ Organización de ventas → canal de distribución → sector. Por debajo, en `d
 (`id_oficina_ventas` / `des_oficina_ventas`) y grupo de vendedores (`id_grupo_vendedores` / `des_grupo_vendedores`).
 El grupo de vendedores mezcla vendedores nacionales y países de exportación: el texto es el vendedor en nacional y el
 país en exportación. Para quedarse solo con los países, filtra el segmento a exportación. Las unidades estimadas y la
-venta neta estimada no usan ese segmento: su segmento es la columna `segmento estimado` (ver `kh_queries_reglas`).
+venta neta estimada no usan ese segmento: su segmento es la columna **Segmento estimado** (`ref_segmento_estimado`) de «Cuenta de resultados» (ver `kh_queries_reglas`).
 Las unidades estimadas y la venta neta estimada solo suman materiales cuyo código, sin los ceros de la izquierda, empieza por 5. Los que empiezan por 3 (como el expositor 305656), por 9 o por cualquier otro dígito quedan fuera: no suman ni unidades ni venta neta. El detalle está en la regla 15 de `kh_queries_reglas`.
 
 ### Tiempo

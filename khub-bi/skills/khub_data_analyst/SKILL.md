@@ -101,11 +101,17 @@ filters=[{"column": "marca", "operator": "in", "values": ["KH-7", "CIF"]}]
 - Si el error es `UNRESOLVED_COLUMN`, esa columna no existe. Usa el nombre que
   sugiere el mensaje y no pruebes más variantes del mismo campo ni cambies de
   query por ello.
+- Mes cerrado: antes de decidir si un mes es real o estimado, ejecuta
+  «Cuenta de resultados» con **Año del mes cerrado** (`num_anio_cerrado`) y
+  **Mes cerrado** (`num_mes_cerrado`) y una medida. No lo deduzcas de los
+  datos de las estimadas ni de la fecha de hoy.
 - Unidades de un mes por segmento: una sola ejecución. En un mes abierto, la
-  medida es Uds. Est. y la dimensión es la columna `segmento estimado`. No la
-  calcules a partir de oficina de ventas, grupo de vendedores ni marca.
-- Uds. Est. y venta neta estimada: pide también el material y suma solo las
-  filas cuyo código, sin los ceros de la izquierda, empieza por 5. Los que
+  medida es Uds. Est. y la dimensión es **Segmento estimado**
+  (`ref_segmento_estimado`). No la calcules a partir de oficina de ventas,
+  grupo de vendedores ni marca.
+- Uds. Est. y venta neta estimada: pide `id_material` en la misma ejecución
+  y suma solo las filas cuyo código, sin los ceros de la izquierda, empieza
+  por 5. Los que
   empiezan por 3 (como el expositor 305656), por 9 o por otro dígito quedan
   fuera, aunque la query los traiga. Si la query no tiene material, dilo en
   la respuesta: la cifra puede incluir materiales que no cuentan.
