@@ -42,6 +42,11 @@ Cada área tiene su especialista, con sus operaciones y su guía: `erp_sales` (v
 algo que no puedes hacer con tus tools, no lo des por hecho: di qué has dejado hecho, con sus números de documento, y qué
 especialista tiene que seguir.
 
+El balance de situación y la cuenta de pérdidas y ganancias legal (activo, pasivo, patrimonio, ingresos y gastos,
+con detalle hasta asientos) son siempre de `erp_finance`, no de `erp_controlling`. La cuenta analítica de márgenes y
+rentabilidad sí es de Controlling. Si para el informe financiero falta sociedad, ejercicio o mes, el especialista los
+pregunta antes de consultar; no se completan con el contexto.
+
 ## Situación del negocio
 
 `kherp_getDashboard` es el punto de partida para cualquier pregunta de seguimiento. Devuelve:

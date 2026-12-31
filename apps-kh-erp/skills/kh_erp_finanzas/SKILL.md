@@ -14,7 +14,21 @@ metadata:
 - **Pago**: `kherp_postOutgoingPayment` contra las del proveedor (`kherp_getOpenItems`).
 - `kherp_simulatePayment` antes de cualquier cobro o pago; `kherp_reversePayment` anula uno.
 - `kherp_getTrialBalance` da el balance de sumas y saldos (las cuentas de balance arrastran el saldo de
-  ejercicios anteriores en `carryforward`); `kherp_listPayments`, los últimos movimientos.
+  ejercicios anteriores en `carryforward`; `period` permite el mismo corte mensual que los estados financieros);
+  `kherp_listPayments`, los últimos movimientos.
+- **Balance de situación y cuenta de pérdidas y ganancias (F.01)**: no los confundas con sumas y saldos por cuenta
+  ni con la cuenta analítica de márgenes de Controlling. `kherp_getFinancialStatement` con
+  `statement=balance_sheet` da activo, pasivo y patrimonio, y con `statement=profit_loss`, ingresos y gastos. Los dos
+  acumulan hasta `period` y traen al lado el mismo período del año anterior. Sociedad, ejercicio y mes son
+  obligatorios: si falta alguno, pregunta solo ese dato y no consultes con valores supuestos ni con el contexto.
+  En el balance, `NET_RESULT` es el resultado del ejercicio dentro del patrimonio y `RETAINED_RESULT`, el acumulado
+  de años anteriores. `meta.totals.balanced` comprueba activo = pasivo + patrimonio. Las cuentas sin asignar salen en
+  `UNASSIGNED`: nunca las omitas; en balance explican el descuadre y en PyG ya están incluidas en el resultado.
+  Presenta moneda, corte, comparativa y cualquier descuadre o grupo sin asignar de forma explícita.
+- **Detalle**: `kherp_getFinancialStatementAccounts` desglosa un `group` en cuentas;
+  `kherp_getFinancialStatementEntries` baja una `account` de ese grupo a sus asientos. `comparison=current` detalla
+  la columna del ejercicio pedido y `comparison=previous`, la del año anterior. `meta.totals.detailDifference` debe
+  ser 0; si `meta.truncated` es true, pagina con `offset` antes de afirmar que has revisado todas las líneas.
 - **Asiento manual**: `kherp_simulateJournalEntry` y, con el visto bueno del usuario, `kherp_postJournalEntry`.
   SA de mayor, DR/DG factura o abono de cliente, KR/KG de proveedor. En las líneas de cliente o proveedor se indica
   el interlocutor (va a su cuenta asociada); las cuentas asociadas no admiten contabilización directa. Debe cuadrar.
