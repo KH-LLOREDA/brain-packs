@@ -88,12 +88,18 @@
     - kherp_cancelSupplierInvoice
 
 - id: kh_erp_finance
-  description: "KH ERP, finanzas: simular y contabilizar cobros y pagos (y anularlos), asientos manuales, valoración de partidas en divisa, consultar el balance de situación y la cuenta de pérdidas y ganancias hasta los asientos, y consultar, abrir o cerrar períodos contables. Para grabar, delega en `erp_finance`"
+  description: "KH ERP, finanzas: registrar, simular y anular gastos ya pagados por banco o tarjeta, simular y contabilizar cobros y pagos (y anularlos), asientos manuales, valoración de partidas en divisa, consultar el balance de situación y la cuenta de pérdidas y ganancias hasta los asientos, y consultar, abrir o cerrar períodos contables. Para grabar, delega en `erp_finance`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
   skills: [kh_erp_finanzas]
   tools:
+    - kherp_getExpenseMasterData
+    - kherp_listExpenses
+    - kherp_getExpense
+    - kherp_simulateExpense
+    - kherp_createExpense
+    - kherp_cancelExpense
     - kherp_simulatePayment
     - kherp_postIncomingPayment
     - kherp_postOutgoingPayment
