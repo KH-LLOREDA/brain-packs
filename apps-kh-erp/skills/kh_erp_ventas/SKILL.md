@@ -16,8 +16,9 @@ metadata:
 2. **Pedido**: `kherp_simulateSalesOrder` y, con el visto bueno del usuario, `kherp_createSalesOrder`.
    Necesita organización de ventas, cliente (soldTo) y posiciones (material, `quantity` y, si procede, `unit`). Resuelve `unit`
    con la unidad base y las `alternatives` del material; enseña la conversión a base antes de confirmar. El precio sale de las
-   condiciones del ERP; solo indícalo si el usuario quiere fijarlo. Un precio manual expresado por caja u otra unidad de pedido
-   se envía en `netPrice/priceUnit` junto con su `unit`, sin reconstruirlo desde un precio base redondeado. En la respuesta, el precio de la presentación es `orderNetPrice/orderPriceUnit`.
+   condiciones del ERP; solo indícalo si el usuario quiere fijarlo. `netPrice/priceUnit` se interpretan en `priceUnitOfMeasure`
+   (KMEIN), que por defecto es la `unit` de la posición y puede ser la base. No reconstruyas el importe desde un precio base
+   redondeado. En la respuesta, el precio de la presentación es `orderNetPrice/orderPriceUnit` y KMEIN se devuelve en `priceUnitOfMeasure`.
 3. **Entrega**: `kherp_createDelivery` sobre el pedido (todo lo pendiente o las cantidades indicadas). En una entrega parcial,
    cada posición admite `quantity + unit`; si omites `unit`, continúa en la unidad histórica del pedido y con su factor congelado.
    Indica `unit: "EA"` solo si el usuario quiere entregar unidades sueltas. No cambies de cajas a unidades por tu cuenta.

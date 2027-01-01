@@ -46,11 +46,12 @@ Si no está claro, enseña lo que has leído y pregunta. Si trae las dos cosas, 
    sigas hasta que el usuario lo aclare.
 3. **Líneas**: relaciona cada una con su posición por EAN, material o descripción y ponle motivo.
    - `quantity + unit`: no recibido. Usa la unidad base o una alternativa publicada para el material; si el cliente cuenta cajas,
-     indica su `unit`, sin inventar una presentación. Si omites `unit`, se conserva la unidad histórica de la factura; indica `EA`
-     solo cuando la reclamación sea explícitamente por unidades sueltas. Muestra la equivalencia base antes de confirmar.
-   - `price`: facturado de más. `price` es el precio neto por unidad correcto, con todos los descuentos aplicados; si el documento
-     solo da el importe, `amount`. Si afecta a parte de las unidades, indica `quantity` y, cuando proceda, `unit`. No confundas
-     un precio por caja con un precio por unidad base ni derives el importe desde un precio base redondeado.
+     indica su `unit`, sin inventar una presentación. Si omites `unit`, `quantity` se interpreta en la unidad base devuelta por
+     la ficha de la reclamación, no en la unidad histórica de la factura. Muestra la equivalencia base antes de confirmar.
+   - `price`: facturado de más. `price` es el precio neto correcto en la `unit` de esa misma línea (o en base si falta `unit`),
+     con todos los descuentos aplicados; si el documento solo da el importe, `amount`. Si afecta a parte de las unidades, indica
+     `quantity` y, cuando proceda, `unit`. No confundas un precio por caja con un precio por unidad base ni derives el importe
+     desde un precio base redondeado.
    - Si falta mercancía y además el precio está mal, son dos líneas de la misma posición.
 4. **Comprueba**: la suma de las líneas tiene que dar la base del documento. Si solo hay un importe global, calcula con la factura qué
    cantidades lo explican. Si no cuadra, revisa primero lo que has leído.

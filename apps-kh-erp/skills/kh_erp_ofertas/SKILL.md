@@ -35,7 +35,8 @@ No conviertas una oferta `ordered`, `rejected` o `expired`; enseña su estado y 
 2. Con la validez confirmada, resuelve cliente y materiales como en un pedido `OR`: la alta lleva la misma cabecera y posiciones,
    más `validTo`, obligatorio, y opcionalmente `quotationDate` (por defecto, la fecha de negocio). Cada posición lleva `quantity`
    y, cuando se ofertan cajas u otra presentación, `unit`, elegida entre la base y `alternatives` del value-help de materiales.
-   Si el precio manual se expresa por unidad de pedido, usa `netPrice/priceUnit` junto con esa `unit`, sin pasar por un precio base redondeado.
+   `netPrice/priceUnit` se interpretan en `priceUnitOfMeasure` (KMEIN), por defecto la unidad de la posición y opcionalmente la base,
+   sin pasar por un precio base redondeado. La oferta conserva KMEIN al convertirse en pedido y factura.
    Usa los valores organizativos del contexto si el usuario no indica otros.
 3. `kherp_simulateQuotation` con exactamente los datos que quieres grabar. La simulación no crea la oferta. Enseña
    posiciones, cantidades de pedido y su equivalencia base, precios, totales y avisos; si el usuario corrige algo, vuelve a simular.

@@ -14,8 +14,8 @@ metadata:
    cantidad, los tramos están en `kherp_listPurchasePriceScales`. `kherp_changePurchaseOrderItem` cambia el precio de
    una posición: lo ya recibido conserva su valor. Las posiciones llevan `quantity` y, si se pide una presentación alternativa,
    `unit`; selecciona solo una unidad publicada en `kherp_searchMaterials` y muestra su equivalencia base antes de confirmar.
-   Si el usuario fija un precio por unidad de pedido, envía `netPrice/priceUnit` en esa `unit`; el ERP calcula el importe con su cantidad de pedido directamente;
-   no lo derives de un precio base redondeado. En subcontratación, aplica las mismas reglas de `quantity + unit` y conversión
+   `netPrice/priceUnit` se interpretan en `priceUnitOfMeasure` (KMEIN), por defecto la unidad de la posición y opcionalmente la base;
+   el ERP calcula el importe sin derivarlo de un precio base redondeado. En subcontratación, aplica las mismas reglas de `quantity + unit` y conversión
    a los componentes: sus cantidades actuales y consumos de stock son siempre en unidad base.
 2. **Entrada de mercancías**: `kherp_postGoodsReceipt` sobre el pedido. En recepciones parciales, las posiciones admiten
    `quantity + unit`; si omites `unit`, conservas la unidad y el factor histórico del pedido, y con `unit: "EA"` recibes suelto.

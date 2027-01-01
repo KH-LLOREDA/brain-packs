@@ -32,7 +32,8 @@ KH ERP sigue el modelo de SAP S/4. Los documentos se encadenan y cada paso neces
 - **Entrada**: las posiciones y movimientos llevan `quantity` y pueden llevar `unit`. En altas, indica `unit` cuando el usuario
   expresa cajas u otra presentación. En entregas, facturación, recepciones, anulaciones parciales, reclamaciones y demás
   seguimientos, `unit` es opcional: si se omite, se conserva la unidad del documento origen; `EA` explícita permite trabajar
-  suelto. No sustituyas silenciosamente la unidad origen por la unidad base.
+  suelto. No sustituyas silenciosamente la unidad origen por la unidad base. **Excepción en reclamaciones de facturas**:
+  sin `unit`, `quantity` y `price` se expresan en unidad base; con `unit`, ambos se expresan en esa unidad.
 - **Antes de pedir confirmación**, muestra cantidad y unidad de pedido, factor y cantidad base resultante
   (`quantity × factor`). Por ejemplo, 85 `CS` con factor 12 son 1.020 `EA`; 1.020 unidades de un material cuya base es `EA`
   son 1.020 `EA`. Simula con esos mismos datos cuando exista simulación. La confirmación debe abarcar también esta equivalencia.
@@ -42,7 +43,8 @@ KH ERP sigue el modelo de SAP S/4. Los documentos se encadenan y cada paso neces
   factor actual del maestro de materiales.
 - **Seguimiento histórico**: al continuar en la unidad del documento origen se usa su `orderUnitFactor` congelado, aunque el factor
   actual del material haya cambiado. Para pasar explícitamente a `EA`, indica `unit: "EA"` y expresa `quantity` en unidades base.
-- **Precio manual por unidad de pedido**: al crear o cambiar, envía `netPrice/priceUnit`; se interpretan en la `unit` elegida.
+- **Precio manual**: al crear o cambiar, envía `netPrice/priceUnit` con `priceUnitOfMeasure` (KMEIN); por defecto es la `unit`
+  de la posición y puede ser la base.
   En la lectura, `netPrice/priceUnit` es el precio base y `orderNetPrice/orderPriceUnit` el de la presentación. El importe se calcula directamente como
   `orderQuantity × orderNetPrice / orderPriceUnit`; no derives el importe o el precio por caja desde un precio base redondeado.
   Así, 85 `CS` de 12 a 3,57 por `EA` equivalen a 42,84 por caja y 3.641,40 en total, sin perder céntimos. Si el usuario da el
