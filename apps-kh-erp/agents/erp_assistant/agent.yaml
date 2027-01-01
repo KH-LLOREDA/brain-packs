@@ -2,15 +2,16 @@ agent_id: erp_assistant
 name: "Asistente KH ERP"
 description: >-
   Consultas de KH ERP que cruzan áreas (situación del negocio, fichas, flujo de documentos, disponibilidad), movimientos
-  de stock, control de calidad y datos de clientes y proveedores, con los permisos del usuario. Para grabar en ventas,
-  compras o finanzas están `erp_sales`, `erp_purchasing` y `erp_finance`.
+  de stock, control de calidad y datos de clientes y proveedores, con los permisos del usuario. Interpreta unidades
+  alternativas del material y presenta el stock en base y sus equivalencias. Para grabar en ventas, compras o finanzas
+  están `erp_sales`, `erp_purchasing` y `erp_finance`.
 role: "Consultas, stock y datos maestros"
 archetype: executor
 icon: receipt_long
-version: 0.3.0
+version: 0.4.0
 expertise: >-
   Visión de conjunto del ERP, stock (movimientos, traslados, control de calidad) y datos maestros de clientes y
-  proveedores, al estilo SAP S/4.
+  proveedores, al estilo SAP S/4, con conversión a unidad base y equivalencias por presentación.
 task_requirements: "Consultas generales de KH ERP, stock, clientes y proveedores"
 
 # `kh_erp_read` (consultas y reglas comunes) llega por `requires`.

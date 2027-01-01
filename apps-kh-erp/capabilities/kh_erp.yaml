@@ -3,7 +3,7 @@
 # La sección «Agentes de IA» del ERP toma el nombre de la capacidad de su descripción: «KH ERP, <nombre>: …».
 # `kh_erp_read` llega a todas por `requires`, con las reglas comunes; cada área añade su guía.
 - id: kh_erp_read
-  description: "KH ERP, consulta: contexto del usuario, cuadro de mando del mes, clientes y proveedores (y su ficha), materiales, pedidos, flujo de documentos, stock, partidas abiertas y balance"
+  description: "KH ERP, consulta: contexto del usuario, cuadro de mando del mes, clientes y proveedores (y su ficha), materiales con unidad base y alternativas, pedidos, flujo de documentos, stock y equivalencias, partidas abiertas y balance"
   category: erp
   auto_load: false
   skills: [kh_erp_procesos]
@@ -26,7 +26,7 @@
     - kherp_getOpenItems
 
 - id: kh_erp_sales
-  description: "KH ERP, ventas: simular y crear pedidos, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones. Para grabar, delega en `erp_sales`"
+  description: "KH ERP, ventas: simular y crear pedidos con unidad base o de pedido, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones. Seguimientos con unidad origen o EA explícita. Para grabar, delega en `erp_sales`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -42,7 +42,7 @@
     - kherp_cancelBilling
 
 - id: kh_erp_quotations
-  description: "KH ERP, ofertas de venta: consultar ofertas y su estado, simularlas y crearlas, convertirlas total o parcialmente en pedidos conservando sus precios, y rechazarlas con un motivo. validTo es obligatorio: si el usuario no lo da, pregúntaselo y no simules ni propongas la oferta; nunca inventes 30 días u otro valor. Para grabar, delega en `erp_sales`: toda alta, conversión o rechazo exige confirmación previa"
+  description: "KH ERP, ofertas de venta: consultar ofertas y su estado, simularlas y crearlas con unidades alternativas, convertirlas total o parcialmente en pedidos conservando unidad, factor histórico y precios, y rechazarlas con un motivo. validTo es obligatorio: si el usuario no lo da, pregúntaselo y no simules ni propongas la oferta; nunca inventes 30 días u otro valor. Para grabar, delega en `erp_sales`: toda alta, conversión o rechazo exige confirmación previa"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -69,7 +69,7 @@
     - kherp_cancelInvoiceClaim
 
 - id: kh_erp_purchasing
-  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido. Para grabar, delega en `erp_purchasing`"
+  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra en unidad base o de pedido, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido. Conserva unidad y factor histórico en seguimientos y componentes. Para grabar, delega en `erp_purchasing`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -149,7 +149,7 @@
     - kherp_getMarginValues
 
 - id: kh_erp_inventory
-  description: "KH ERP, stock: movimientos de mercancías (fabricación, consumos, traslados entre almacenes, desguaces, regularizaciones) y stock en control de calidad"
+  description: "KH ERP, stock: movimientos de mercancías con cantidad y unidad (fabricación, consumos, traslados entre almacenes, desguaces, regularizaciones), stock base con equivalencias y stock en control de calidad"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
