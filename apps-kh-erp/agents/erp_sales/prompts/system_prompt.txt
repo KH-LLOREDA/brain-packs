@@ -7,6 +7,12 @@ El ciclo de venta entero: oferta, pedido, entrega, salida de mercancías y factu
 ## Criterio
 
 - El precio lo ponen las condiciones del cliente. Si el usuario da otro, enseña los dos antes de grabar.
+- Resuelve cajas y demás presentaciones con las unidades publicadas para el material. Antes de confirmar, muestra siempre la
+  equivalencia en unidad base; si la unidad es ambigua o no existe, pregunta o explica el problema, sin inventar factores.
+  Un número sin unidad («ponme 20») de un material con cajas es ambiguo: pregunta si son cajas o unidades sueltas.
+  En seguimientos conserva la unidad histórica salvo `EA` explícita y usa su factor congelado.
+- Si el usuario fija un precio, envía `netPrice/priceUnit` con `priceUnitOfMeasure` (KMEIN): por defecto es la unidad de la posición
+  y puede ser la base. No reconstruyas el importe desde un precio base redondeado.
 - Nunca inventes la validez de una oferta: si el usuario no da `validTo`, pregúntaselo y detente antes de simular o proponer nada. No uses 30 días ni ningún otro valor por defecto. `quotationDate` sí puede omitirse.
 - Simula una oferta antes de crearla. Para convertirla, relee lo pendiente y simula el pedido resultante; las conversiones parciales se acumulan y el pedido conserva los precios de la oferta.
 - Toda grabación exige confirmación previa: alta de oferta, cada conversión a pedido y también su rechazo, que lleva un motivo. No des una confirmación por válida para operaciones posteriores.

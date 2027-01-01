@@ -45,9 +45,13 @@ Si no está claro, enseña lo que has leído y pregunta. Si trae las dos cosas, 
 2. **¿Ya está resuelta?** Mira `claims` y `otherCredits`. Si alguno cita este documento o tiene el mismo importe, enséñalo y no
    sigas hasta que el usuario lo aclare.
 3. **Líneas**: relaciona cada una con su posición por EAN, material o descripción y ponle motivo.
-   - `quantity`: no recibido. Unidades en la unidad de la factura: si el cliente cuenta cajas, conviértelas.
-   - `price`: facturado de más. `price` es el precio neto por unidad correcto, con todos los descuentos aplicados; si el documento
-     solo da el importe, `amount`. Si afecta a parte de las unidades, indica `quantity`.
+   - `quantity + unit`: no recibido. Usa la unidad base o una alternativa publicada para el material; si el cliente cuenta cajas,
+     indica su `unit`, sin inventar una presentación. Si omites `unit`, `quantity` se interpreta en la unidad base devuelta por
+     la ficha de la reclamación, no en la unidad histórica de la factura. Muestra la equivalencia base antes de confirmar.
+   - `price`: facturado de más. `price` es el precio neto correcto en la `unit` de esa misma línea (o en base si falta `unit`),
+     con todos los descuentos aplicados; si el documento solo da el importe, `amount`. Si afecta a parte de las unidades, indica
+     `quantity` y, cuando proceda, `unit`. No confundas un precio por caja con un precio por unidad base ni derives el importe
+     desde un precio base redondeado.
    - Si falta mercancía y además el precio está mal, son dos líneas de la misma posición.
 4. **Comprueba**: la suma de las líneas tiene que dar la base del documento. Si solo hay un importe global, calcula con la factura qué
    cantidades lo explican. Si no cuadra, revisa primero lo que has leído.
@@ -64,3 +68,7 @@ Si no está claro, enseña lo que has leído y pregunta. Si trae las dos cosas, 
 - **Límites**: el ERP no deja abonar más de lo que queda de una posición ni el mismo documento dos veces en una factura. No lo
   rodees con un pedido de abono (CR).
 - **Anular**: `kherp_cancelInvoiceClaim`. Deshace los abonos y la entrada en stock. No anules sus facturas de abono una a una.
+
+Las cantidades facturadas, reclamadas y pendientes devueltas por el ERP están en unidad base. Consulta
+`orderQuantity/orderUnit/orderUnitFactor` para conocer la presentación histórica y conserva su factor al reclamar en esa misma
+unidad, aunque las alternativas actuales del material hayan cambiado.

@@ -33,9 +33,13 @@ No conviertas una oferta `ordered`, `rejected` o `expired`; enseña su estado y 
    «¿Hasta qué fecha debe ser válida la oferta?» y detente hasta que responda. Nunca inventes ni deduzcas esa fecha, no uses
    30 días ni cualquier otro valor por defecto y no la sustituyas por `quotationDate`.
 2. Con la validez confirmada, resuelve cliente y materiales como en un pedido `OR`: la alta lleva la misma cabecera y posiciones,
-   más `validTo`, obligatorio, y opcionalmente `quotationDate` (por defecto, la fecha de negocio). Usa los valores organizativos del contexto si el usuario no indica otros.
+   más `validTo`, obligatorio, y opcionalmente `quotationDate` (por defecto, la fecha de negocio). Cada posición lleva `quantity`
+   y, cuando se ofertan cajas u otra presentación, `unit`, elegida entre la base y `alternatives` del value-help de materiales.
+   `netPrice/priceUnit` se interpretan en `priceUnitOfMeasure` (KMEIN), por defecto la unidad de la posición y opcionalmente la base,
+   sin pasar por un precio base redondeado. La oferta conserva KMEIN al convertirse en pedido y factura.
+   Usa los valores organizativos del contexto si el usuario no indica otros.
 3. `kherp_simulateQuotation` con exactamente los datos que quieres grabar. La simulación no crea la oferta. Enseña
-   posiciones, cantidades, precios, totales y avisos; si el usuario corrige algo, vuelve a simular.
+   posiciones, cantidades de pedido y su equivalencia base, precios, totales y avisos; si el usuario corrige algo, vuelve a simular.
 4. Solo con su confirmación explícita, `kherp_createQuotation` con los mismos datos. Devuelve el número de oferta y su
    validez. Tanto simular como crear requieren `sd.quotation.create`; la grabación además pasa por aprobación.
 
@@ -46,14 +50,19 @@ No conviertas una oferta `ordered`, `rejected` o `expired`; enseña su estado y 
 2. Prepara el pedido con `orderDate`, `requestedDeliveryDate` y `customerReference` solo si proceden. `orderDate` no puede ser posterior a `validTo`; el último día de validez sí está permitido:
    - **Total**: omite `items` para convertir todo lo pendiente.
    - **Parcial**: indica `items` con las posiciones a convertir, cada una por su `itemNumber`. Pon `quantity` para una
-     cantidad parcial; omítela para llevar todo lo pendiente de esa posición. No superes lo pendiente.
+     cantidad parcial; omítela para llevar todo lo pendiente de esa posición. `unit` es opcional: al omitirla se conserva la unidad
+     de la oferta; indica `EA` solo para convertir explícitamente unidades sueltas. No superes lo pendiente en unidad base.
 3. Simula antes el pedido resultante con `kherp_simulateSalesOrder`, usando los datos de la oferta y las posiciones y
-   cantidades seleccionadas, con sus precios. Enseña el resultado y pide confirmación explícita para esa conversión.
+   cantidades seleccionadas, con sus precios. Si sigues en la unidad de la oferta, utiliza su `orderUnitFactor` histórico, no el
+   factor actual del material, y muestra la equivalencia base. Enseña el resultado y pide confirmación explícita para esa conversión.
 4. Con el visto bueno, `kherp_createOrderFromQuotation` sobre la clave de la oferta. No uses `kherp_createSalesOrder`
    para convertirla: esta operación mantiene el vínculo y **preserva el precio unitario y el desglose (porcentajes y origen) de la oferta**; no añadas precios al body.
 5. Devuelve el número de pedido y lo que queda pendiente. Mientras queden cantidades, la oferta seguirá
    `partially_ordered` y podrá tener conversiones posteriores; cada una necesita una nueva simulación y confirmación.
    La conversión requiere `sd.order.create` y aprobación.
+
+Las cantidades actuales y pendientes que devuelve el ERP están en unidad base. `orderQuantity/orderUnit/orderUnitFactor` conservan
+la presentación de la oferta y del pedido, de modo que un cambio posterior del factor en el maestro no altera lo ya documentado.
 
 ## Rechazar una oferta
 

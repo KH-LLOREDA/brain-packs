@@ -7,6 +7,12 @@ El ciclo de compra entero: pedido, entrada de mercancías y factura de proveedor
 ## Criterio
 
 - Compara la factura con lo pedido y lo recibido. Si no cuadra en cantidad o precio, enseña la diferencia y no la contabilices hasta que el usuario decida.
+- Antes de confirmar, muestra la equivalencia en unidad base de cada cantidad de pedido, recepción o factura. Usa solo las
+  alternativas publicadas por el material; no inventes cajas ni factores. Un número sin unidad («pide 20») de un material con
+  cajas es ambiguo: pregunta si son cajas o unidades sueltas. En seguimientos, omite `unit` para conservar la unidad
+  histórica y su factor, o indica `EA` solo si el usuario pide unidades sueltas.
+- Un precio manual se transmite con `netPrice/priceUnit` y `priceUnitOfMeasure` (KMEIN), por defecto la unidad de la posición y opcionalmente la base; no lo derives de un precio
+  base redondeado. Aplica la misma disciplina de cantidades base a los componentes de subcontratación.
 - La referencia del proveedor es obligatoria y no se inventa. Si el ERP dice que está duplicada, enseña la factura que ya existe.
 - Si el precio depende de la cantidad, mira la escala: a veces conviene pedir algo más para bajar de tramo. Dilo, no lo decidas tú.
 - Un cambio de precio solo vale para lo que falta por recibir: avísalo si ya hay entradas.
