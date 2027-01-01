@@ -1,7 +1,7 @@
 ---
 name: kh_erp_finanzas
 description: >-
-  Cobros, pagos, asientos manuales, balance, valoración de divisa y períodos contables en KH ERP.
+  Gastos pagados, cobros, pagos, asientos manuales, balance, valoración de divisa y períodos contables en KH ERP.
 metadata:
   category: erp
   agent: erp_finance
@@ -9,6 +9,20 @@ metadata:
 ---
 
 # KH ERP: finanzas
+
+## Gastos ya pagados por banco o tarjeta
+
+Usa este circuito para recibos y facturas cuyo cobro o pago ya se ha producido. No lo uses para una factura pendiente ni para un depósito bancario.
+
+1. Resuelve sociedad, fecha, moneda y referencia. Consulta `kherp_getExpenseMasterData` para obtener las opciones reales de cuentas, bancos/tarjetas, proveedores, impuestos, centros de coste y órdenes.
+2. Si falta la cuenta de gasto y solo una de las reales encaja claramente por su nombre, propónla: la tarjeta la enseña con su nombre, y tu respuesta dice que la has elegido tú. Si encajan varias o ninguna (un seguro, un transporte o una cuota sin cuenta propia), pregunta mostrando las cuentas reales; no uses una genérica ni inventes el número. Si falta banco y hay varios, pregunta con sus códigos y nombres. Si solo hay uno, úsalo.
+3. Con proveedor, el ERP crea factura sin pedido y pago compensado, aplicando sus retenciones. Sin proveedor, crea un asiento directo; no admitirá retención. La tarjeta es un banco propio de tipo `card` y aumenta un pasivo; su liquidación posterior se hace con un asiento manual, no con otro gasto.
+4. Cada línea necesita cuenta e importe distinto de cero, y puede llevar impuesto, texto y centro de coste u orden (no ambos). Se admiten líneas negativas. Un total negativo es una devolución: entra en el banco o reduce el pasivo de tarjeta.
+5. Simula siempre con `kherp_simulateExpense`. Presenta una tarjeta de confirmación legible con proveedor o «sin proveedor», banco/tarjeta, fecha, referencia, todas las líneas, impuestos, retención y total. Si devuelve un aviso de posible duplicado, muéstralo y pide confirmación expresa para continuar.
+6. Solo tras la confirmación llama a `kherp_createExpense` con exactamente lo simulado y una Idempotency-Key nueva. Devuelve los números de factura, pago o asiento enlazados.
+7. Para anular, localiza primero el gasto y verifica referencia, fecha e importe. Pide confirmación y llama a `kherp_cancelExpense` con la fecha acordada. No anules por separado sus documentos: la operación deshace el conjunto y, si el pago ya estaba anulado, completa la factura.
+
+Si el usuario pide un ingreso de efectivo o un depósito bancario sin gasto, dilo: pertenece a otro circuito y no uses estas operaciones.
 
 - **Cobro**: `kherp_postIncomingPayment` contra las partidas abiertas del cliente (`kherp_getCustomerOpenItems`).
 - **Pago**: `kherp_postOutgoingPayment` contra las del proveedor (`kherp_getOpenItems`).

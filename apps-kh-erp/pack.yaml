@@ -1,6 +1,6 @@
 id: apps-kh-erp
 name: "Apps: KH ERP"
-version: 0.12.0
+version: 0.13.0
 description: >-
   Conecta Brain con la API de negocio de KH ERP (/api/erp, estilo SAP S/4: ventas,
   compras, stock, finanzas, cargos de clientes y márgenes). Las tools se generan del OpenAPI que publica el propio
@@ -12,6 +12,9 @@ description: >-
   Ventas, compras y stock admiten cantidades en la unidad base o en las unidades
   alternativas publicadas para cada material, conservando la presentación histórica
   de cada documento y mostrando la equivalencia en unidades base antes de grabar.
+
+  Finanzas registra gastos ya pagados por banco o tarjeta en una sola operación,
+  con proveedor (factura y pago compensado) o sin él (asiento directo), y los anula.
 
   Requisitos: Brain y KH ERP en el mismo realm de Keycloak, el usuario entra en Brain
   por SSO y el cliente brain-gui lleva el mapper de audiencia kh-erp
