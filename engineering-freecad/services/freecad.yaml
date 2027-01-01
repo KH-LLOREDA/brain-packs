@@ -1,0 +1,33 @@
+slug: freecad
+# El código y el Dockerfile versionado están en runtime/. El tag acompaña a la
+# versión del pack; no usar latest para que los entornos sean reproducibles.
+image: registry.khlloreda.es/brain-freecad:0.1.1
+ports: [3002]
+env:
+  - FREECAD_API_SECRET
+generate_secrets: [FREECAD_API_SECRET]
+environment:
+  FREECAD_DATA_DIR: /data
+  FREECAD_CMD: /usr/bin/FreeCADCmd
+  FREECAD_DEFAULT_TIMEOUT: "45"
+  FREECAD_MAX_TIMEOUT: "120"
+  # Un usuario del sistema por operación simultánea (la imagen trae cad1..cad4).
+  FREECAD_WORKER_USERS: "cad1,cad2"
+healthcheck:
+  path: /health
+  port: 3002
+scope: shared
+volumes:
+  - name: pack-freecad-data
+    target: /data
+restart: unless-stopped
+provides:
+  connection:
+    kind: openapi
+    slug: freecad
+    name: FreeCAD Engineering
+    spec_path: /openapi.json
+    # Brain firma cada llamada con el email del usuario. El runtime separa los
+    # documentos por ese subject; no hay un espacio CAD compartido entre usuarios.
+    auth_type: embed_user
+    auth_token_env: FREECAD_API_SECRET

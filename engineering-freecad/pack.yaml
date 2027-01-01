@@ -1,0 +1,14 @@
+id: engineering-freecad
+name: "Engineering: FreeCAD"
+version: 0.1.1
+description: >-
+  CAD paramétrico de ingeniería con FreeCAD: documentos FCStd, ejecución de la
+  API Python oficial, inspección de sólidos y errores de recomputación, y
+  exportación STEP, STL, 3MF y OBJ como artefactos descargables de Brain.
+
+  Despliega un runtime headless propio, multiusuario y con procesos aislados por
+  operación. No depende de un MCP comunitario ni de automatizar el ratón. El
+  agente freecad_cad_engineer cubre diseño y modificación paramétrica; Blender
+  sigue siendo el pack adecuado para materiales, escenas, render y animación.
+requires: []
+requires_brain: ">=3.1.0"

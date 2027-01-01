@@ -1,0 +1,11 @@
+id: freecad
+display_name: FreeCAD
+service: freecad
+match:
+  metadata: { handler: freecad }
+surfaces:
+  preview:
+    embed: "{service_url}/viewer/{external_id}"
+actions: []
+capabilities: [freecad_engineering]
+auth: embed_token
