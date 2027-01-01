@@ -26,7 +26,7 @@
     - kherp_getOpenItems
 
 - id: kh_erp_sales
-  description: "KH ERP, ventas: simular y crear pedidos con unidad base o de pedido, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones. Seguimientos con unidad origen o EA explícita. Para grabar, delega en `erp_sales`"
+  description: "KH ERP, ventas: simular y crear pedidos con unidad base o de pedido, entregas, salidas de mercancías (y anularlas), facturas, abonos y cargos sin entrega, y anulaciones. Seguimientos con unidad origen o EA explícita. Si el usuario da un número sin decir cajas ni unidades («ponme 20») y el material tiene unidades alternativas, pregúntale cuál antes de delegar, simular o proponer nada: la unidad base no es un valor por defecto. Para grabar, delega en `erp_sales`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -69,7 +69,7 @@
     - kherp_cancelInvoiceClaim
 
 - id: kh_erp_purchasing
-  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra en unidad base o de pedido, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido. Conserva unidad y factor histórico en seguimientos y componentes. Para grabar, delega en `erp_purchasing`"
+  description: "KH ERP, compras: precios por escala, simular y crear pedidos de compra en unidad base o de pedido, cambiar su precio, entradas de mercancías (y anularlas) y facturas de proveedor, con o sin pedido. Conserva unidad y factor histórico en seguimientos y componentes. Si el usuario da un número sin decir cajas ni unidades («ponme 20») y el material tiene unidades alternativas, pregúntale cuál antes de delegar, simular o proponer nada: la unidad base no es un valor por defecto. Para grabar, delega en `erp_purchasing`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]

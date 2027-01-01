@@ -29,6 +29,10 @@ KH ERP sigue el modelo de SAP S/4. Los documentos se encadenan y cada paso neces
   alternativas y sus factores. Usa solo esas unidades: si piden una caja que el material no tiene, dilo y ofrece las unidades
   publicadas; nunca inventes la caja ni su factor. Si «caja», «unidad» o la presentación son ambiguos, pregunta antes de simular
   o grabar. «Unidades» significa unidades base solo cuando así lo confirma la ficha (por ejemplo, `EA` si la base es `EA`).
+  Un número sin unidad en un alta («ponme 20», «pide 500») de un material con alternativas siempre es ambiguo: pregunta si son
+  cajas o unidades sueltas, con la equivalencia de cada opción, y no delegues, simules ni propongas nada hasta saberlo.
+- **Cajas y sueltas a la vez**: para entregar o recibir «10 cajas y 5 unidades» de una posición, repite la posición en dos líneas,
+  una por unidad. El ERP las suma en un solo documento, en unidad base (125 `EA` con cajas de 12); no hagas dos documentos.
 - **Entrada**: las posiciones y movimientos llevan `quantity` y pueden llevar `unit`. En altas, indica `unit` cuando el usuario
   expresa cajas u otra presentación. En entregas, facturación, recepciones, anulaciones parciales, reclamaciones y demás
   seguimientos, `unit` es opcional: si se omite, se conserva la unidad del documento origen; `EA` explícita permite trabajar
