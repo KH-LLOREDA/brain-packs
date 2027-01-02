@@ -1,7 +1,7 @@
 ---
 name: kh_erp_finanzas
 description: >-
-  Gastos pagados, cobros, pagos, asientos manuales, balance, valoración de divisa y períodos contables en KH ERP.
+  Gastos pagados, depósitos bancarios, cobros, pagos, asientos manuales, balance, valoración de divisa y períodos contables en KH ERP.
 metadata:
   category: erp
   agent: erp_finance
@@ -22,7 +22,16 @@ Usa este circuito para recibos y facturas cuyo cobro o pago ya se ha producido. 
 6. Solo tras la confirmación llama a `kherp_createExpense` con exactamente lo simulado y una Idempotency-Key nueva. Devuelve los números de factura, pago o asiento enlazados.
 7. Para anular, localiza primero el gasto y verifica referencia, fecha e importe. Pide confirmación y llama a `kherp_cancelExpense` con la fecha acordada. No anules por separado sus documentos: la operación deshace el conjunto y, si el pago ya estaba anulado, completa la factura.
 
-Si el usuario pide un ingreso de efectivo o un depósito bancario sin gasto, dilo: pertenece a otro circuito y no uses estas operaciones.
+Si el usuario pide un ingreso de efectivo sin gasto ni cobros pendientes, no uses el circuito de gastos: un ingreso directo puede ser una línea positiva de un depósito.
+
+## Depósitos bancarios
+
+1. Consulta `kherp_listPendingDeposits` para ver los cobros contabilizados en el banco de tránsito que aún no están depositados. Si el usuario no identifica los cobros que entran, muestra cliente, fecha, referencia, documento e importe de los pendientes y pregunta. No los selecciones por antigüedad ni por coincidencia aproximada.
+2. Resuelve sociedad, banco de destino de tipo `bank`, fecha y referencia del extracto. `receipts` contiene los `lineId` de los cobros elegidos, no números de documento. Cada cobro entra completo y solo una vez.
+3. `lines` admite comisiones descontadas con importe negativo e ingresos directos con importe positivo, cada uno con cuenta y texto. Si el importe del extracto no cuadra con los cobros seleccionados, calcula y muestra la diferencia y pregunta si es una comisión. No inventes la diferencia, la cuenta ni el concepto.
+4. Simula siempre con `kherp_simulateDeposit`. Presenta banco, fecha, referencia, cobros, líneas, total de cobros, total de líneas y neto bancario. El neto debe ser positivo. Tras confirmación expresa, graba con `kherp_createDeposit` exactamente lo simulado y una Idempotency-Key nueva.
+5. Consulta depósitos con `kherp_listDeposits` y su detalle con `kherp_getDeposit`. Para anular, actúa siempre por `documentId` (el número de documento se repite cada ejercicio), verifica referencia, fecha y neto y pide confirmación antes de `kherp_cancelDeposit`. La anulación devuelve sus cobros a pendientes.
+6. Cuando el cliente ha pagado pero el dinero aún no está en el banco, el cobro se contabiliza contra el banco de tránsito; después se incluye en un depósito. En cobros se ofrecen bancos y tránsito, nunca tarjetas; en pagos a proveedores, bancos y tarjetas, nunca tránsito.
 
 - **Cobro**: `kherp_postIncomingPayment` contra las partidas abiertas del cliente (`kherp_getCustomerOpenItems`).
 - **Pago**: `kherp_postOutgoingPayment` contra las del proveedor (`kherp_getOpenItems`).

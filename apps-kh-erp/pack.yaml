@@ -15,6 +15,8 @@ description: >-
 
   Finanzas registra gastos ya pagados por banco o tarjeta en una sola operación,
   con proveedor (factura y pago compensado) o sin él (asiento directo), y los anula.
+  También consulta cobros pendientes, simula, registra y anula depósitos bancarios
+  con comisiones o ingresos directos.
 
   Requisitos: Brain y KH ERP en el mismo realm de Keycloak, el usuario entra en Brain
   por SSO y el cliente brain-gui lleva el mapper de audiencia kh-erp
