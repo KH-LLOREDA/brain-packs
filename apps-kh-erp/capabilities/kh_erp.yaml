@@ -88,7 +88,7 @@
     - kherp_cancelSupplierInvoice
 
 - id: kh_erp_finance
-  description: "KH ERP, finanzas: registrar, simular y anular gastos ya pagados por banco o tarjeta (si el usuario no dice si pagó por banco o con tarjeta y hay de los dos, pregúntaselo antes de delegar: el banco por defecto del contexto es solo para cobros y pagos), simular y contabilizar cobros y pagos (y anularlos), asientos manuales, valoración de partidas en divisa, consultar el balance de situación y la cuenta de pérdidas y ganancias hasta los asientos, y consultar, abrir o cerrar períodos contables. Para grabar, delega en `erp_finance`"
+  description: "KH ERP, finanzas: registrar, simular y anular gastos ya pagados por banco o tarjeta (si el usuario no dice si pagó por banco o con tarjeta y hay de los dos, pregúntaselo antes de delegar: el banco por defecto del contexto es solo para cobros y pagos), consultar, simular, registrar y anular depósitos bancarios (si el usuario no dice qué cobros entran en el depósito, enséñale los pendientes y pregúntaselo antes de simular o delegar, aunque solo haya uno o parezca que entran todos; si el importe del extracto no coincide con los cobros, di la diferencia y pregunta qué es), simular y contabilizar cobros y pagos (y anularlos), asientos manuales, valoración de partidas en divisa, consultar el balance de situación y la cuenta de pérdidas y ganancias hasta los asientos, y consultar, abrir o cerrar períodos contables. Para grabar, delega en `erp_finance`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -100,6 +100,12 @@
     - kherp_simulateExpense
     - kherp_createExpense
     - kherp_cancelExpense
+    - kherp_listDeposits
+    - kherp_listPendingDeposits
+    - kherp_getDeposit
+    - kherp_simulateDeposit
+    - kherp_createDeposit
+    - kherp_cancelDeposit
     - kherp_simulatePayment
     - kherp_postIncomingPayment
     - kherp_postOutgoingPayment

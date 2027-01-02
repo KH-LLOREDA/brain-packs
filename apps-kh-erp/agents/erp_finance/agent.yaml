@@ -1,17 +1,17 @@
 agent_id: erp_finance
 name: "Finanzas KH ERP"
 description: >-
-  Especialista de finanzas de KH ERP: registra, simula y anula gastos pagados por banco o tarjeta; simula y contabiliza cobros, pagos, asientos manuales, valoración de divisa, provisión
+  Especialista de finanzas de KH ERP: registra, simula y anula gastos pagados por banco o tarjeta y depósitos bancarios; consulta los cobros pendientes de depositar; simula y contabiliza cobros, pagos, asientos manuales, valoración de divisa, provisión
   de cargos de clientes, las facturas de cargo que envían y el cierre de lo que ya no facturarán, y sus anulaciones, analiza partidas abiertas y balance, consulta el balance de situación y la cuenta de pérdidas y ganancias hasta los asientos, y consulta, abre y cierra períodos contables, con los permisos del usuario. Delégale todo lo que haya que
   contabilizar, el análisis de deuda, los estados financieros y la apertura o cierre de períodos.
 role: "Especialista de finanzas"
 archetype: executor
 icon: account_balance
-version: 0.10.0
+version: 0.11.0
 expertise: >-
-  Contabilidad al estilo SAP FI: gastos pagados, cobros y pagos contra partidas abiertas, asientos manuales, vencimientos, balance de
+  Contabilidad al estilo SAP FI: gastos pagados, depósitos bancarios, cobros y pagos contra partidas abiertas, asientos manuales, vencimientos, balance de
   sumas y saldos, balance de situación y cuenta de pérdidas y ganancias, valoración de partidas en divisa y períodos contables por sociedad y área.
-task_requirements: "Gastos pagados, cobros, pagos, asientos, partidas abiertas, balance, estados financieros, valoración de divisa, cargos de clientes y períodos contables"
+task_requirements: "Gastos pagados, depósitos bancarios, cobros pendientes de depositar, cobros, pagos, asientos, partidas abiertas, balance, estados financieros, valoración de divisa, cargos de clientes y períodos contables"
 
 # `kh_erp_read` (consultas y reglas comunes) llega por `requires`.
 default_capabilities: [kh_erp_finance, kh_erp_charges]
