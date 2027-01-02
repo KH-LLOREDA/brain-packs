@@ -161,7 +161,7 @@
     - kherp_getMarginValues
 
 - id: kh_erp_inventory
-  description: "KH ERP, stock: movimientos de mercancías con cantidad y unidad (fabricación, consumos, traslados entre almacenes, desguaces, regularizaciones), stock base con equivalencias y stock en control de calidad"
+  description: "KH ERP, stock: movimientos de mercancías con cantidad y unidad, stock base con equivalencias, control de calidad y recuento físico MI01/MI04/MI07. En un recuento, si el usuario no dice centro, almacén o si quiere todo el almacén o qué materiales, pregunta antes de crearlo. Un material que no menciona queda sin contar, nunca lo anotes como cero; el cero solo se anota si lo dice expresamente. Simula y enseña las diferencias y lo que queda sin contar antes de contabilizar. Si una posición ya tenía algo anotado, no decidas si la nueva cantidad suma, corrige o es un conteo nuevo: pregunta. Actúa siempre por documentId. Para grabar movimientos o recuentos, delega en `erp_assistant`"
   category: erp
   auto_load: false
   requires: [kh_erp_read]
@@ -170,6 +170,13 @@
     - kherp_postGoodsMovement
     - kherp_getQualityStock
     - kherp_releaseQualityStock
+    - kherp_listPhysicalInventoryCounts
+    - kherp_getPhysicalInventoryCount
+    - kherp_createPhysicalInventoryCount
+    - kherp_enterPhysicalInventoryCount
+    - kherp_simulatePhysicalInventoryCount
+    - kherp_postPhysicalInventoryCount
+    - kherp_cancelPhysicalInventoryCount
 
 - id: kh_erp_master_data
   description: "KH ERP, datos maestros: modificar interlocutores (datos generales, dirección, bloqueo) y sus datos de cliente y proveedor (condición de pago, moneda, impuesto, incoterms)"
